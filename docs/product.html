@@ -291,7 +291,7 @@ figcaption{font-size:7.9pt;color:var(--ink-3);margin-top:5px;line-height:1.6}
     <div class="kicker">产品说明书 · PRODUCT BRIEF</div>
     <h1>情报蒸馏<em>Distill</em></h1>
     <p class="sub">把一天的信息，<br/>蒸馏成十分钟。</p>
-    <p class="lead">一个只服务一个人的日报工具：从 B 站「稍后再看」与知乎热榜取数，过滤掉凑数的，剩下的逐条写清「讲了什么、为什么值得看、会改变什么」。</p>
+    <p class="lead">一个只服务一个人的日报工具：从可插拔信源取数（今天 B 站「稍后再看」与知乎热榜），过滤掉凑数的，剩下的逐条写清「讲了什么、为什么值得看、会改变什么」。</p>
     <div class="facts">
       <div><b>14 → 9</b><span>原始 → 保留（2026-12-07）</span></div>
       <div><b>6.8s</b><span>一条命令，端到端</span></div>
@@ -398,7 +398,7 @@ figcaption{font-size:7.9pt;color:var(--ink-3);margin-top:5px;line-height:1.6}
 <h3>为什么不是又一个资讯聚合器</h3>
 <table>
   <tr><th style="width:15%"></th><th style="width:21%">聚合器</th><th style="width:21%">AI 摘要器</th><th style="width:21%">推荐流</th><th>Distill</th></tr>
-  <tr><td><strong>输入</strong></td><td>越多越好</td><td>单篇</td><td>行为数据</td><td>两个固定信源</td></tr>
+  <tr><td><strong>输入</strong></td><td>越多越好</td><td>单篇</td><td>行为数据</td><td>可插拔信源<br><span class="small">今天 B 站 + 知乎</span></td></tr>
   <tr><td><strong>输出</strong></td><td>更长的列表</td><td>更短的文本</td><td>下一条</td><td>一天 9 条，按天归档</td></tr>
   <tr><td><strong>判断</strong></td><td>用户自己做</td><td>用户自己做</td><td>模型优化点击</td><td>规则过滤 + 模型提炼，可复核</td></tr>
   <tr><td><strong>终点</strong></td><td>站内停留</td><td>读完即走</td><td>继续下滑</td><td>回到原文</td></tr>
@@ -436,7 +436,7 @@ figcaption{font-size:7.9pt;color:var(--ink-3);margin-top:5px;line-height:1.6}
 <p class="lead">一条命令，五个阶段。每个阶段都能单独失败，也都能被单独检查。</p>
 
 <ol class="steps">
-  <li><b>采集。</b>两个适配器，统一返回 RawItem。B 站「稍后再看」取简介与热评，知乎热榜取摘要与热度。新增信源 = 一个文件 + 一次注册。</li>
+  <li><b>采集。</b>当前两个适配器，协议可扩展；统一返回 RawItem。B 站「稍后再看」取简介与热评，知乎热榜取摘要与热度。新增信源 = 一个文件 + 一次注册。</li>
   <li><b>清洗与过滤。</b>去 HTML、零宽字符与实体；正文过短、广告导流的先挡掉；标题相似度去重；关键词规则分入六类；两源交替排序，避免单一来源刷屏。今天 14 → 9。</li>
   <li><b>逐条蒸馏。</b>每条一次结构化调用，输出一句话、为什么、影响、观点对照、热评、标签与阅读时长。并发 4，单条失败重试一次，再失败降级为规则摘要。</li>
   <li><b>当日综述。</b>整批再调用一次，生成今日一句话、2–3 句综述与一条编辑首选。今天的一句话是「技术拆解与制度追问，同一天的两条线索」。</li>
