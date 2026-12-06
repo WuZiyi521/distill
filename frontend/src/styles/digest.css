@@ -1466,3 +1466,162 @@ html { scroll-behavior: smooth; }
   .ds-topbar { gap: 6px; padding: 0 10px; }
   .ds-topbar-right { gap: 4px; }
 }
+
+/* ============================================================
+   第四轮：品牌进黑块，分类栏独立回来
+   ============================================================ */
+.ds-hero-inner { padding: 34px 46px 34px; }
+
+.ds-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.ds-hero-brand { display: flex; align-items: center; gap: 12px; color: var(--hero-accent); }
+.ds-hero-brand .ds-mark {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hero-line-strong);
+  border-radius: 50%;
+}
+.ds-hero-brand .ds-mark-svg { width: 23px; height: 23px; }
+.ds-hero-brand .ds-brand-text strong {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 640;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  color: var(--hero-ink);
+}
+.ds-hero-brand .ds-brand-text small {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  line-height: 1.1;
+  color: var(--hero-ink-3);
+}
+.ds-hero-meta { display: flex; align-items: center; gap: 14px; }
+.ds-hero-meta .ds-date-picker summary {
+  background: transparent;
+  border-color: var(--hero-line-strong);
+  color: var(--hero-ink-2);
+}
+.ds-hero-meta .ds-date-picker summary::after { color: var(--hero-ink-3); }
+.ds-hero-meta .ds-no {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--hero-ink-3);
+}
+.ds-hero-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: #d3a05e;
+  border: 1px solid rgba(211, 160, 94, 0.4);
+  border-radius: 99px;
+  padding: 3px 8px;
+}
+
+.ds-kicker { margin-bottom: 10px; }
+.ds-hero h1 { font-size: clamp(27px, 3.25vw, 43px); margin: 14px 0 12px; }
+.ds-overview {
+  -webkit-line-clamp: 3;
+  font-size: 1rem;
+  line-height: 1.8;
+  max-width: 62em;
+}
+.ds-hero-foot { margin-top: 26px; padding-top: 18px; }
+.ds-hero-watermark {
+  top: 42%;
+  right: -8px;
+  bottom: auto;
+  font-size: clamp(74px, 7.2vw, 94px);
+  -webkit-text-stroke: 1px rgba(244, 240, 230, 0.055);
+}
+
+/* 独立分类栏：吸顶、自动高亮、可横向滚动 */
+.ds-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 40px;
+  background: rgba(251, 248, 241, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+.ds-nav.is-stuck { box-shadow: 0 8px 22px rgba(37, 33, 22, 0.11); }
+.ds-nav .ds-filters {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  justify-content: flex-start;
+  scrollbar-width: none;
+}
+.ds-nav .ds-filters::-webkit-scrollbar { display: none; }
+.ds-nav .ds-filters button {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  padding: 6px 11px;
+  color: var(--ink-3);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ds-nav .ds-filters button span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  margin-left: 4px;
+  color: var(--ink-4);
+}
+.ds-nav .ds-filters button.is-active {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: rgba(201, 101, 69, 0.16);
+}
+.ds-nav .ds-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  top: auto;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+  opacity: 0.85;
+}
+.ds-group { scroll-margin-top: 56px; }
+.ds-item { scroll-margin-top: 64px; }
+
+@media (max-width: 1000px) {
+  .ds-hero-inner { padding: 28px 30px 28px; }
+  .ds-nav { padding: 0 28px; }
+}
+@media (max-width: 640px) {
+  .ds-hero-inner { padding: 22px 18px 24px; }
+  .ds-hero-top { margin-bottom: 18px; }
+  .ds-hero-brand .ds-mark { width: 30px; height: 30px; }
+  .ds-hero-brand .ds-mark-svg { width: 18px; height: 18px; }
+  .ds-hero-brand .ds-brand-text strong { font-size: 15px; letter-spacing: 0.06em; }
+  .ds-hero-brand .ds-brand-text small { display: none; }
+  .ds-hero-meta { gap: 8px; }
+  .ds-hero-meta .ds-no { display: none; }
+  .ds-hero h1 { font-size: 1.6rem; }
+  .ds-overview { -webkit-line-clamp: 3; font-size: 0.94rem; line-height: 1.75; }
+  .ds-hero-foot { margin-top: 18px; padding-top: 12px; }
+  .ds-nav { height: 48px; padding: 0 16px; }
+  .ds-nav .ds-filters button { font-size: 0.75rem; padding: 5px 8px; }
+  .ds-nav .ds-filters button span { font-size: 0.7rem; }
+}

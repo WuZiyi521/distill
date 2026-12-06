@@ -16,7 +16,7 @@
 | 材料 | 要求 | 状态 | 位置 |
 |---|---|---|---|
 | 可运行体验链接 | 必交；评委可直接操作 | ✅ 公网可访问，无需登录 | https://west-traveling-gale-thereafter.trycloudflare.com |
-| 产品说明书 | 必交；初审重点 | ✅ 12 页 PDF | `产品说明书-情报蒸馏-Distill.pdf` |
+| 产品说明书 | 必交；初审重点 | ✅ 13 页 PDF | `产品说明书-情报蒸馏-Distill.pdf` |
 | 代码仓库链接 | 选交 | ✅ 公开仓库 | https://github.com/WuZiyi521/distill |
 | 演示视频 | 选交 | 🔄 M4 制作中（前端特化）；可用 3 分钟脚本现场讲 | 见下方演示脚本 |
 

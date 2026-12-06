@@ -276,7 +276,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
   <li><strong>归档切换：</strong>按天读取，默认最新；日期条来自 <code>/api/days</code>，不写死。</li>
   <li><strong>编辑首选：</strong>当日最值得先读的一条，在列表与速览索引中同时标记。</li>
   <li><strong>首屏漏斗：</strong>原始条数 → 过滤（按原因拆分）→ 保留条数，全部来自当天真实统计。</li>
-  <li><strong>状态可见：</strong>实时 / 样例 / 离线兜底、模型降级条数、信源失败原因，都在页面上如实显示。</li>
+  <li><strong>状态可见：</strong>样例 / 离线兜底、模型降级条数、信源失败原因，都在页面上如实显示；正常实时抓取不额外加标签。</li>
 </ul>
 
 <h3>2.4 界面上的三个决定</h3>
@@ -290,7 +290,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
     <p class="small">把「当事人 / 平台 / 网友 / 专家」并排，读者在 10 秒内看清争议结构，再决定读哪一方的完整回答。</p>
   </div>
 </div>
-<p class="small">第三个决定是「状态不藏」：实时 / 样例 / 离线、模型降级、信源失败，全部在页面上可见。判断可以有偏差，但来源与状态必须可核查。</p>
+<p class="small">第三个决定是「状态不藏」：样例 / 离线、模型降级、信源失败，全部在页面上可见；正常实时抓取反而保持安静。判断可以有偏差，但来源与状态必须可核查。</p>
 
 <div class="plate">
 <div class="plate-head"><span>PLATE 01</span><em>THE DAILY PAGE</em></div>
