@@ -207,7 +207,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
 
 <figure>
   <img src="../screenshots/daily-hero.png" alt="日报首页" />
-  <figcaption>日报首页：当日一句话、综述、蒸馏统计、信源构成与模型信息。截图来自真实运行结果（2026-12-07，9 条）。</figcaption>
+  <figcaption>日报首页：当日一句话、综述、蒸馏漏斗、信源构成与模型信息。截图来自真实运行结果（2026-12-07，9 条）。</figcaption>
 </figure>
 
 <div class="callout">
@@ -275,6 +275,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
   <li><strong>分类筛选：</strong>全部 / AI 与科技 / 商业与职场 / 社会与公共 / 科学与文化 / 生活与健康 / 杂项，计数实时从条目计算。</li>
   <li><strong>归档切换：</strong>按天读取，默认最新；日期条来自 <code>/api/days</code>，不写死。</li>
   <li><strong>编辑首选：</strong>当日最值得先读的一条，在列表与速览索引中同时标记。</li>
+  <li><strong>首屏漏斗：</strong>原始条数 → 过滤（按原因拆分）→ 保留条数，全部来自当天真实统计。</li>
   <li><strong>状态可见：</strong>实时 / 样例 / 离线兜底、模型降级条数、信源失败原因，都在页面上如实显示。</li>
 </ul>
 
