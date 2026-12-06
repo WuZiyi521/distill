@@ -1,6 +1,6 @@
 # QA-REPORT · 情报蒸馏 Distill
 
-- 被测目录：`/home/leon/dafeiyu/projects/tiwo-shangwang-demo`
+- 被测目录：`~/dafeiyu/projects/tiwo-shangwang-demo`
 - 时间：2026-12-07 02:40–02:48（Asia/Shanghai）
 - 范围：只读 QA；未重启/kill 8930；未做 git 操作；未主动向 B站/知乎发外部请求；测试用的 2026-12-06 产物已全部清理。
 - **清单结论：9 项中 8 项通过、1 项失败**（第 4 项「离线无网络」不成立）；另发现 2 个非清单缺陷。**无阻塞级 bug**。
@@ -59,7 +59,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8930/favicon.ico   # 
 
 | # | 项 | 命令（复现） | 结果 | 证据 |
 |---|---|---|---|---|
-| 1 | 环境 | `python3 --version`；`PATH=/home/leon/node/bin:$PATH node -v && npm -v`；`python3 -S run_daily.py --fixtures --date 2026-12-06` | 通过 | Python 3.12.3；Node v22.23.3；npm 10.9.9；`-S`（禁用 site-packages）下 fixtures 跑通，运行时仅用 stdlib。注意 `frontend/scripts/make-icons.py` 是可选的 Pillow 依赖；若要求全仓库零第三方，则不算成立。 |
+| 1 | 环境 | `python3 --version`；`PATH=$HOME/node/bin:$PATH node -v && npm -v`；`python3 -S run_daily.py --fixtures --date 2026-12-06` | 通过 | Python 3.12.3；Node v22.23.3；npm 10.9.9；`-S`（禁用 site-packages）下 fixtures 跑通，运行时仅用 stdlib。注意 `frontend/scripts/make-icons.py` 是可选的 Pillow 依赖；若要求全仓库零第三方，则不算成立。 |
 | 2 | API | `curl /api/health /api/days /api/day/latest /api/day/2026-12-07 /api/day/1999-01-01` | 通过 | health 200：`{ok:true,days:1,latest:"2026-12-07",llm_model:"deepseek-chat"}`；days 200（当前 `item_count=9`）；latest 与 07 均 200、9 条、`source_mode=live`、字段齐全；1999 返回 404 `{"error":"没有 1999-01-01 的日报"}`；未知 API 404；`/api/latest` 和日期尾斜杠均 200。更早的 10 条 fixtures 版本也通过同样校验；临时存在 06 时 `/api/days` 返回 `["2026-12-07","2026-12-06"]`，降序正确。 |
 | 3 | 前端 | `python3 /tmp/qa_frontend.py`（Playwright + Chromium，1440/375 两档） | 通过 | 按最终 9 条 live 复测：桌面 1440×900，0 console error、0 pageerror，9 个条目，状态「实时数据」；375×812 下 `documentElement.scrollWidth=375`、`innerWidth=375`，页面无横向滚动。截图：`/tmp/qa-desktop.png`、`/tmp/qa-mobile.png`。筛选条在 375 下自身可横向滚动（`.ds-toolbar {overflow-x:auto}`），不是页面溢出。 |
 | 4 | 离线跑 | `python3 run_daily.py --fixtures --date 2026-12-06` | **失败**（「无网络」不成立） | exit 0、14→10 条、3 B站 + 7 知乎、无 traceback；但 `llm.usage.calls=1`，实际调用了 DeepSeek 综述。禁网代理下仍尝试 1 次连接；无缓存副本 10/10 条降级。详见问题 1。 |
@@ -67,7 +67,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8930/favicon.ico   # 
 | 6 | 全失败 | `DISTILL_SOURCES=bilibili BILI_COOKIE_FILE=/nonexistent python3 run_daily.py --fixtures --date 2026-12-06`；另在 `/tmp/qa-distill-nofixtures` 副本做无 fixtures 全失败 | 通过（有 caveat） | 带 `--fixtures`：exit 0、3 条、`failures=[]`，因为 fixtures 绕过适配器，不能算「全失败」。无 fixtures 副本：exit 1，stderr「失败：所有信源都失败了，且没有可用的离线样例。详情见 data/logs/」，无 traceback、不生成日报。双源全失败但 fixtures 存在：exit 0、10 条、`offline_fallback=true`、4 条 failures、无 traceback。 |
 | 7 | 安全 | `grep -rn "sk-[A-Za-z0-9]" --exclude-dir=node_modules --exclude-dir=dist .`；另查 `SESSDATA/z_c0/bili_jct/Cookie/Bearer` 与 `.env*` | 通过 | 仅 `.env.example:5` 的 `sk-xxxxxxxx`、`:11` 的 `z_c0=xxxx` 占位符；无真实 key/cookie；无 `.env` 文件。`serve.log` 中的 `space-grotesk`、CSS 的 `mask-image` 是 grep 假阳性。 |
 | 8 | 前端兜底 | Playwright `page.route("**/api/**", abort)` 后刷新 | 通过 | 页面回落到 `sample-day.json`（已与当前 07 同步）：h1 一致、9 条、状态「离线样例」、root innerHTML 约 18.7KB，无白屏；2 条 console error 是 aborted API 的预期资源错误，0 pageerror。截图：`/tmp/qa-offline.png`。 |
-| 9 | 构建 | `cd frontend && PATH=/home/leon/node/bin:$PATH npm run build` | 通过 | 本次 02:42 执行 exit 0；Vite 7.3.7，36 modules transformed，1.17s；无 TS/Vite 报错。02:45 并发进程又构建一次以纳入新的 9 条 sample；当前 `dist` 与页面复测正常。构建更新了 `frontend/dist`（允许项）及 `tsconfig.*.tsbuildinfo`。 |
+| 9 | 构建 | `cd frontend && PATH=$HOME/node/bin:$PATH npm run build` | 通过 | 本次 02:42 执行 exit 0；Vite 7.3.7，36 modules transformed，1.17s；无 TS/Vite 报错。02:45 并发进程又构建一次以纳入新的 9 条 sample；当前 `dist` 与页面复测正常。构建更新了 `frontend/dist`（允许项）及 `tsconfig.*.tsbuildinfo`。 |
 
 ## 清理与保护项
 
