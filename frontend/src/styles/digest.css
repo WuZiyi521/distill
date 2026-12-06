@@ -1216,8 +1216,8 @@ html { scroll-behavior: smooth; }
   .ds-masthead { padding: 15px 18px; }
   .ds-datebar { padding: 9px 18px; }
   .ds-hero-inner { padding: 24px 18px 22px; }
-  .ds-kicker span:first-child,
-  .ds-kicker i { display: none; }
+  .ds-kicker i { display: block; width: 14px; height: 1px; background: var(--hero-line-strong); }
+  .ds-kicker .ds-slogan { display: inline-flex; }
   .ds-kicker { gap: 8px; font-size: 0.7rem; }
   .ds-hero-inner { padding: 20px 18px 20px; }
   .ds-hero h1 { font-size: 1.6rem; }
@@ -1257,3 +1257,212 @@ html { scroll-behavior: smooth; }
 .ds-fail strong { font-size: 0.75rem; }
 .ds-fail p { font-size: 0.75rem; }
 .ds-muted { font-size: 0.75rem; }
+
+/* ============================================================
+   第三轮：合并为一条吸顶顶栏
+   ============================================================ */
+.ds { margin-top: 18px; }
+
+.ds-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  height: 56px;
+  padding: 0 26px;
+  background: rgba(251, 248, 241, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+.ds-topbar.is-stuck { box-shadow: 0 8px 24px rgba(37, 33, 22, 0.12); }
+.ds-topbar-brand { display: flex; align-items: center; gap: 9px; flex: none; }
+.ds-topbar .ds-mark { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 50%; }
+.ds-topbar .ds-mark-svg { width: 20px; height: 20px; }
+.ds-topbar .ds-brand-text strong {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 640;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.ds-topbar .ds-brand-text small {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  line-height: 1.1;
+  color: var(--ink-4);
+}
+
+.ds-topbar .ds-filters {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  justify-content: center;
+  scrollbar-width: none;
+}
+.ds-topbar .ds-filters::-webkit-scrollbar { display: none; }
+.ds-topbar .ds-filters button {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  color: var(--ink-3);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ds-topbar .ds-filters button span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  margin-left: 4px;
+  color: var(--ink-4);
+}
+.ds-topbar .ds-filters button.is-active {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: rgba(201, 101, 69, 0.16);
+}
+
+.ds-topbar-right { display: flex; align-items: center; gap: 8px; flex: none; }
+.ds-date-picker { position: relative; }
+.ds-date-picker summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: var(--surface);
+  transition: border-color 0.18s ease;
+}
+.ds-date-picker summary::-webkit-details-marker { display: none; }
+.ds-date-picker summary::after { content: '▾'; font-size: 8px; color: var(--ink-4); }
+.ds-date-picker summary:hover { border-color: var(--line-strong); }
+.ds-date-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 150px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--shadow-float);
+  z-index: 80;
+}
+.ds-date-pop-title {
+  display: block;
+  padding: 3px 6px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+}
+.ds-date-pop button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+.ds-date-pop button:hover { background: var(--bg-soft); }
+.ds-date-pop button.is-active { background: var(--accent-soft); color: var(--accent-ink); }
+.ds-date-pop-empty { display: block; padding: 6px; font-size: 0.75rem; color: var(--ink-4); }
+
+.ds-topbar .ds-status { font-size: 0.75rem; padding: 4px 8px; }
+.ds-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  top: auto;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+  opacity: 0.85;
+}
+
+/* 黑块内容 */
+.ds-hero-inner { padding: 26px 44px 24px; }
+.ds-hero h1 { font-size: clamp(26px, 3.1vw, 40px); margin: 12px 0 8px; }
+.ds-hero-watermark {
+  top: 2px;
+  right: -6px;
+  bottom: auto;
+  font-size: clamp(70px, 7.5vw, 98px);
+  -webkit-text-stroke: 1px rgba(244, 240, 230, 0.06);
+}
+.ds-kicker { font-size: 0.75rem; gap: 12px; }
+.ds-kicker .ds-slogan {
+  font-family: var(--font-ui);
+  letter-spacing: 0.08em;
+  color: var(--hero-ink-2);
+}
+.ds-kicker .ds-no {
+  margin-left: 10px;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--hero-ink-3);
+  white-space: nowrap;
+}
+.ds-funnel-caption {
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--hero-ink-3);
+}
+.ds-hero-foot { margin-top: 16px; padding-top: 12px; }
+.ds-funnel-inline { gap: 7px 18px; }
+
+@media (max-width: 1000px) {
+  .ds-topbar { gap: 12px; padding: 0 16px; }
+  .ds-topbar .ds-filters { justify-content: flex-start; }
+  .ds-hero-inner { padding: 24px 26px 22px; }
+}
+@media (max-width: 640px) {
+  .ds { margin-top: 0; }
+  .ds-topbar { height: 54px; gap: 8px; padding: 0 12px; }
+  .ds-topbar .ds-brand-text { display: flex; }
+  .ds-topbar .ds-brand-text strong { font-size: 12px; letter-spacing: 0.02em; }
+  .ds-topbar .ds-brand-text small { display: none; }
+  .ds-topbar .ds-mark { width: 28px; height: 28px; }
+  .ds-topbar .ds-mark-svg { width: 17px; height: 17px; }
+  .ds-topbar .ds-filters button { font-size: 0.75rem; padding: 5px 7px; }
+  .ds-topbar .ds-filters button span { display: none; }
+  .ds-topbar-right { gap: 5px; }
+  .ds-date-picker summary { font-size: 0.7rem; padding: 3px 6px; }
+  .ds-topbar .ds-status { font-size: 0.7rem; padding: 3px 7px; }
+  .ds-topbar .ds-status i { width: 4px; height: 4px; }
+  .ds-hero-inner { padding: 20px 18px 20px; }
+  .ds-kicker { gap: 8px; font-size: 0.7rem; }
+  .ds-kicker .ds-no { display: none; }
+  .ds-kicker .ds-slogan { letter-spacing: 0.04em; }
+  .ds-kicker span + span::before { content: '·'; margin-right: 6px; color: var(--hero-ink-3); }
+  .ds-hero h1 { font-size: 1.6rem; }
+  .ds-funnel-caption { display: block; font-size: 0.7rem; margin-bottom: 3px; }
+  .ds-hero-foot { margin-top: 14px; padding-top: 10px; }
+}
+
+@media (max-width: 360px) {
+  .ds-topbar .ds-brand-text { display: none; }
+  .ds-topbar { gap: 6px; padding: 0 10px; }
+  .ds-topbar-right { gap: 4px; }
+}

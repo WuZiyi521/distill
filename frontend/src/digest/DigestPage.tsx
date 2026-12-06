@@ -127,6 +127,7 @@ export default function DigestPage() {
   const [activeId, setActiveId] = useState('');
   const [stuck, setStuck] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
+  const datePickerRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -191,8 +192,7 @@ export default function DigestPage() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const toolbar = document.querySelector('.ds-toolbar');
-      setStuck(Boolean(toolbar && toolbar.getBoundingClientRect().top <= 0));
+      setStuck(window.scrollY > 2);
 
       const probe = window.scrollY + 140;
       let cat = groups[0]?.name ?? '';
@@ -243,7 +243,7 @@ export default function DigestPage() {
   const jumpToGroup = (name: string, gi: number) => {
     const el = document.getElementById(`group-${gi}`);
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 62;
+    const top = el.getBoundingClientRect().top + window.scrollY - 64;
     window.scrollTo({ top, behavior: prefersReduced() ? 'auto' : 'smooth' });
     setCurrentCat(name);
   };
@@ -251,7 +251,7 @@ export default function DigestPage() {
   const jumpToItem = (id: string, n: number) => {
     const el = document.getElementById(`item-${n}`);
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 72;
+    const top = el.getBoundingClientRect().top + window.scrollY - 68;
     window.scrollTo({ top, behavior: prefersReduced() ? 'auto' : 'smooth' });
     setActiveId(id);
   };
@@ -269,25 +269,49 @@ export default function DigestPage() {
   const isLive = !offline && day?.source_mode === 'live';
 
   return (
-    <div className="ds">
-      <header className="ds-masthead">
-        <div className="ds-brand">
+    <div className="ds" id="top">
+      <header className={`ds-topbar${stuck ? ' is-stuck' : ''}`}>
+        <a className="ds-topbar-brand" href="#top" aria-label="回到顶部">
           <span className="ds-mark"><DropMark /></span>
           <span className="ds-brand-text">
             <strong>情报蒸馏</strong>
-            <small>DISTILL · DAILY INTELLIGENCE</small>
+            <small>Distill</small>
           </span>
+        </a>
+        <div className="ds-filters" role="navigation" aria-label="分类导航">
+          {groups.map((g) => (
+            <button
+              key={g.name}
+              type="button"
+              className={currentCat === g.name ? 'is-active' : ''}
+              aria-current={currentCat === g.name ? 'true' : undefined}
+              onClick={() => jumpToGroup(g.name, g.gi)}
+            >
+              {g.name}<span>{g.items.length}</span>
+            </button>
+          ))}
         </div>
-        <div className="ds-masthead-mid">
-          {meta ? (
-            <>
-              <span className="ds-edition">{meta.cn}</span>
-              <span className="ds-week">{meta.week}</span>
-            </>
-          ) : <span className="ds-edition">正在读取…</span>}
-        </div>
-        <div className="ds-masthead-right">
-          <span className="ds-issue">NO.{meta ? meta.full.replaceAll('.', '') : '——'}</span>
+        <div className="ds-topbar-right">
+          <details className="ds-date-picker" ref={datePickerRef}>
+            <summary aria-label="切换日期">{day ? day.date.slice(5).replace('-', '.') : '--'}</summary>
+            <div className="ds-date-pop">
+              <span className="ds-date-pop-title">切换日期</span>
+              {days.map((d) => (
+                <button
+                  key={d.date}
+                  type="button"
+                  className={d.date === day?.date ? 'is-active' : ''}
+                  onClick={() => {
+                    void switchDay(d.date);
+                    datePickerRef.current?.removeAttribute('open');
+                  }}
+                >
+                  {d.date}
+                </button>
+              ))}
+              {days.length === 0 && <span className="ds-date-pop-empty">暂无往期</span>}
+            </div>
+          </details>
           <span
             className={`ds-status ${!day || isLive ? '' : 'is-offline'}`}
             title={day ? (isLive ? '本次为实时抓取' : '本次读取的是缓存样例') : undefined}
@@ -296,25 +320,8 @@ export default function DigestPage() {
             {!day ? '读取中' : isLive ? '实时' : '样例数据'}
           </span>
         </div>
+        <span ref={progressRef} className="ds-progress" aria-hidden="true" />
       </header>
-
-      <div className="ds-datebar">
-        <span className="ds-datebar-label">ARCHIVE</span>
-        <div className="ds-dates">
-          {days.map((d) => (
-            <button
-              key={d.date}
-              type="button"
-              className={d.date === day?.date ? 'is-active' : ''}
-              onClick={() => void switchDay(d.date)}
-            >
-              {d.date.slice(5).replace('-', '.')}
-            </button>
-          ))}
-          {days.length === 0 && <span className="ds-muted">暂无归档</span>}
-        </div>
-        <span className="ds-datebar-tail">把一天的信息，蒸馏成十分钟</span>
-      </div>
 
       {loading && !day ? (
         <Skeleton />
@@ -330,18 +337,16 @@ export default function DigestPage() {
             <div className="ds-hero-watermark" aria-hidden="true">DISTILL</div>
             <div className="ds-hero-inner">
               <div className="ds-kicker">
-                <span>TODAY'S DISTILLATION</span>
+                <span className="ds-slogan">把一天的信息，蒸馏成十分钟</span>
                 <i />
-                <span>{meta?.full} · {total} 条</span>
+                <span>{meta ? `${meta.full} · ${total} 条` : '正在读取…'}</span>
+                {meta && <span className="ds-no">NO.{meta.full.replaceAll('.', '')}</span>}
               </div>
               <h1 className="ds-reveal" style={{ '--delay': '60ms' } as CSSProperties}>{day.headline}</h1>
               <p className="ds-overview ds-reveal" style={{ '--delay': '140ms' } as CSSProperties}>{day.overview}</p>
               <div className="ds-hero-foot">
                 <div className="ds-funnel ds-reveal" style={{ '--delay': '220ms' } as CSSProperties}>
-                  <div className="ds-funnel-head">
-                    <span>蒸馏漏斗</span>
-                    <em>{raw} → {kept}</em>
-                  </div>
+                  <div className="ds-funnel-caption">蒸馏漏斗</div>
                   <div className="ds-funnel-inline">
                     <span className="is-raw"><b>{raw}</b>原始</span>
                     <span className="is-drop"><b>{dropped}</b>过滤</span>
@@ -385,24 +390,6 @@ export default function DigestPage() {
               </div>
             </div>
           </section>
-
-          <div className={`ds-toolbar${stuck ? ' is-stuck' : ''}`}>
-            <span ref={progressRef} className="ds-progress" aria-hidden="true" />
-            <div className="ds-filters" role="navigation" aria-label="分类导航">
-              {groups.map((g) => (
-                <button
-                  key={g.name}
-                  type="button"
-                  className={currentCat === g.name ? 'is-active' : ''}
-                  aria-current={currentCat === g.name ? 'true' : undefined}
-                  onClick={() => jumpToGroup(g.name, g.gi)}
-                >
-                  {g.name}<span>{g.items.length}</span>
-                </button>
-              ))}
-            </div>
-            <span className="ds-toolbar-note">观点对照仅当材料有分歧时出现</span>
-          </div>
 
           <div className="ds-layout">
             <aside className="ds-rail">
