@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { fetchDay, fetchDays } from './api';
 import type { DayMeta, DigestDay, DigestItem } from './types';
 
@@ -72,17 +72,17 @@ function ItemCard({ item, index, topPick }: { item: DigestItem; index: number; t
           </div>
         </div>
 
-        {item.perspectives?.length > 0 && (
+        {item.perspectives?.length >= 2 && (
           <div className="ds-persp">
-            <h4>观点对照 <span>PERSPECTIVES</span></h4>
-            <div className="ds-persp-grid">
-              {item.perspectives.map((p, i) => (
-                <div className="ds-persp-item" key={`${p.stance}-${i}`}>
-                  <span className="ds-stance">{p.stance}</span>
+            <h4>观点对照 <span>不同立场 · PERSPECTIVES</span></h4>
+            <ul className="ds-persp-list">
+              {item.perspectives.slice(0, 3).map((p, i) => (
+                <li key={`${p.stance}-${i}`}>
+                  <span className="ds-stance">{p.stance || '其他'}</span>
                   <p>{p.point}</p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
@@ -187,7 +187,14 @@ export default function DigestPage() {
   const total = day?.items.length ?? 0;
   const meta = day ? fmtDate(day.date) : null;
   const sourceCounts = day?.stats.sources ?? {};
-  const dropped = day ? Object.values(day.stats.dropped ?? {}).reduce((a, b) => a + b, 0) : 0;
+  const raw = day?.stats.raw ?? 0;
+  const kept = day?.stats.kept ?? total;
+  const dropEntries = Object.entries(day?.stats.dropped ?? {})
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const dropped = dropEntries.reduce((a, [, v]) => a + v, 0);
+  const pct = (n: number) => (raw > 0 ? Math.max(0, Math.min(100, (n / raw) * 100)) : 0);
+  const isLive = !offline && day?.source_mode === 'live';
 
   return (
     <div className="ds">
@@ -209,9 +216,12 @@ export default function DigestPage() {
         </div>
         <div className="ds-masthead-right">
           <span className="ds-issue">NO.{meta ? meta.full.replaceAll('.', '') : '——'}</span>
-          <span className={`ds-status ${offline || day?.source_mode !== 'live' ? 'is-offline' : ''}`}>
+          <span
+            className={`ds-status ${!day || isLive ? '' : 'is-offline'}`}
+            title={day ? (isLive ? '本次为实时抓取' : '本次读取的是缓存样例') : undefined}
+          >
             <i aria-hidden="true" />
-            {offline ? '离线样例' : day?.source_mode === 'live' ? '实时数据' : '样例数据'}
+            {!day ? '读取中' : isLive ? '实时' : '样例数据'}
           </span>
         </div>
       </header>
@@ -252,30 +262,63 @@ export default function DigestPage() {
                 <i />
                 <span>{meta?.full} · {total} 条</span>
               </div>
-              <h1>{day.headline}</h1>
-              <p className="ds-overview">{day.overview}</p>
+              <h1 className="ds-reveal" style={{ '--delay': '60ms' } as CSSProperties}>{day.headline}</h1>
+              <p className="ds-overview ds-reveal" style={{ '--delay': '140ms' } as CSSProperties}>{day.overview}</p>
               <div className="ds-hero-foot">
-                <div className="ds-fact">
-                  <b>{total}</b>
-                  <span>条精华</span>
+                <div className="ds-funnel ds-reveal" style={{ '--delay': '220ms' } as CSSProperties}>
+                  <div className="ds-funnel-head">
+                    <span>蒸馏漏斗</span>
+                    <em>{raw} → {kept}</em>
+                  </div>
+                  <div className="ds-funnel-row">
+                    <span className="ds-funnel-label">原始</span>
+                    <div className="ds-funnel-track">
+                      <div className="ds-funnel-bar is-raw" style={{ width: '100%' }} />
+                    </div>
+                    <b>{raw}</b>
+                  </div>
+                  <div className="ds-funnel-row">
+                    <span className="ds-funnel-label">过滤</span>
+                    <div className="ds-funnel-track">
+                      <div className="ds-funnel-bar is-drop" style={{ width: `${pct(dropped)}%` }}>
+                        {dropEntries.map(([reason, v], i) => (
+                          <span
+                            key={reason}
+                            className={`ds-seg s${i % 3}`}
+                            style={{ width: `${dropped ? (v / dropped) * 100 : 0}%` }}
+                            title={`${reason} ${v}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <b>{dropped}</b>
+                  </div>
+                  {dropEntries.length > 0 && (
+                    <div className="ds-funnel-reasons">
+                      {dropEntries.map(([reason, v], i) => (
+                        <span key={reason}><i className={`s${i % 3}`} />{reason} {v}</span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="ds-funnel-row">
+                    <span className="ds-funnel-label">保留</span>
+                    <div className="ds-funnel-track">
+                      <div className="ds-funnel-bar is-kept" style={{ width: `${pct(kept)}%` }} />
+                    </div>
+                    <b>{kept}</b>
+                  </div>
                 </div>
-                <div className="ds-fact">
-                  <b>{day.stats.raw}</b>
-                  <span>条原始信息</span>
-                </div>
-                <div className="ds-fact">
-                  <b>{dropped}</b>
-                  <span>条被过滤</span>
-                </div>
-                <div className="ds-fact">
-                  <b>{day.stats.elapsed_sec ?? '—'}<em>s</em></b>
-                  <span>蒸馏耗时</span>
-                </div>
-                <div className="ds-sources">
-                  {Object.entries(sourceCounts).map(([k, v]) => (
-                    <span key={k}>{k === 'bilibili' ? 'B站' : k === 'zhihu' ? '知乎' : k} {v}</span>
-                  ))}
-                  <span className="ds-model">{day.llm?.model ?? 'LLM'}</span>
+                <div className="ds-hero-side ds-reveal" style={{ '--delay': '300ms' } as CSSProperties}>
+                  <div className="ds-fact">
+                    <b>{day.stats.elapsed_sec ?? '—'}<em>s</em></b>
+                    <span>蒸馏耗时</span>
+                  </div>
+                  <div className="ds-sources">
+                    {Object.entries(sourceCounts).map(([k, v]) => (
+                      <span key={k}>{k === 'bilibili' ? 'B站' : k === 'zhihu' ? '知乎' : k} {v}</span>
+                    ))}
+                    <span className="ds-model">{day.llm?.model ?? 'LLM'}</span>
+                  </div>
                 </div>
               </div>
             </div>
