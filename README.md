@@ -2,7 +2,7 @@
 
 > 把每天海量的信息蒸馏成一份值得读的精华。
 >
-> 小队：日馏
+> 小队：肥鱼蒸馏所（FishStill）
 
 在线体验：<https://west-traveling-gale-thereafter.trycloudflare.com>（临时隧道，失效就按下面本地跑）
 代码仓库：<https://github.com/WuZiyi521/distill>
