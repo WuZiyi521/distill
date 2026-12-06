@@ -67,7 +67,7 @@
 }
 .ds-brand-text small {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 0.72rem;
   letter-spacing: 0.2em;
   color: var(--ink-4);
 }
@@ -96,11 +96,12 @@
 }
 .ds-issue {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   color: var(--ink-4);
 }
 .ds-status {
+  font-size: 0.75rem;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -126,7 +127,7 @@
 }
 .ds-datebar-label {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 0.75rem;
   letter-spacing: 0.22em;
   color: var(--ink-4);
 }
@@ -149,7 +150,7 @@
 .ds-datebar-tail {
   margin-left: auto;
   font-family: var(--font-serif);
-  font-size: 11.5px;
+  font-size: 0.8rem;
   letter-spacing: 0.08em;
   color: var(--ink-4);
 }
@@ -280,9 +281,9 @@
 .ds-funnel-bar.is-drop { background: rgba(244, 240, 230, 0.06); display: flex; gap: 2px; overflow: hidden; }
 .ds-funnel-bar.is-kept { background: var(--hero-accent); }
 .ds-seg { display: block; height: 100%; }
-.ds-seg.s0, .ds-funnel-reasons i.s0 { background: var(--hero-accent); }
-.ds-seg.s1, .ds-funnel-reasons i.s1 { background: var(--hero-gold); }
-.ds-seg.s2, .ds-funnel-reasons i.s2 { background: var(--hero-mint); }
+.ds-seg.s0 { background: var(--hero-gold); }
+.ds-seg.s1 { background: var(--hero-mint); }
+.ds-seg.s2 { background: #c9c2b4; }
 .ds-funnel-row b {
   font-family: var(--font-display);
   font-size: 13px;
@@ -295,15 +296,18 @@
 .ds-funnel-reasons {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 12px;
-  margin: 2px 0 7px 48px;
+  gap: 3px 14px;
+  margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.03em;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
   color: var(--hero-ink-3);
 }
 .ds-funnel-reasons span { display: inline-flex; align-items: center; gap: 5px; }
 .ds-funnel-reasons i { display: inline-block; width: 5px; height: 5px; border-radius: 1px; }
+.ds-funnel-reasons i.s0 { background: var(--hero-gold); }
+.ds-funnel-reasons i.s1 { background: var(--hero-mint); }
+.ds-funnel-reasons i.s2 { background: #c9c2b4; }
 
 .ds-hero-side {
   display: flex;
@@ -808,7 +812,8 @@
   .ds-brand-text strong { font-size: 19px; }
   .ds-brand-text small { font-size: 7.5px; letter-spacing: 0.12em; }
   .ds-issue { display: none; }
-  .ds-status { font-size: 8px; }
+  .ds-status {
+  font-size: 0.75rem; font-size: 8px; }
   .ds-datebar { padding: 9px 18px; gap: 10px; }
   .ds-datebar-tail { display: none; }
   .ds-dates { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -873,3 +878,381 @@
   .ds-persp-list li { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .ds-stance { padding-top: 0; }
 }
+
+/* ============================================================
+   第二轮：压缩首屏 / 左栏速览 / 分类吸顶 / 字号整体上调
+   ============================================================ */
+html { scroll-behavior: smooth; }
+
+.ds {
+  overflow: clip;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.ds-hero-inner { padding: 30px 44px 28px; }
+.ds-hero h1 {
+  font-size: clamp(26px, 3.2vw, 42px);
+  line-height: 1.24;
+  margin: 12px 0 10px;
+  max-width: 21em;
+}
+.ds-overview {
+  font-size: 0.98rem;
+  line-height: 1.72;
+  max-width: 64em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ds-hero-watermark {
+  font-size: clamp(70px, 8.5vw, 108px);
+  right: -10px;
+  bottom: -16px;
+}
+.ds-kicker { font-size: 0.75rem; }
+
+.ds-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px 30px;
+  margin-top: 18px;
+  padding-top: 14px;
+}
+.ds-funnel { flex: 1; min-width: 380px; max-width: none; }
+.ds-funnel-head {
+  font-size: 0.75rem;
+  margin-bottom: 6px;
+}
+.ds-funnel-head em { font-size: 1rem; }
+.ds-funnel-inline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.ds-funnel-inline > span + span::before {
+  content: '→';
+  margin-right: 2px;
+  color: var(--hero-ink-3);
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+.ds-funnel-inline > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--hero-ink-3);
+}
+.ds-funnel-inline b {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hero-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ds-funnel-inline .is-drop b { color: var(--hero-gold); }
+.ds-funnel-inline .is-kept b { color: var(--hero-accent); }
+.ds-funnel-inline em {
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--hero-ink-3);
+  margin-left: 2px;
+}
+.ds-funnel-track {
+  display: flex;
+  height: 6px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(244, 240, 230, 0.1);
+  margin-top: 7px;
+}
+.ds-funnel-bar {
+  height: 100%;
+  border-radius: 0;
+  transform-origin: left center;
+  animation: ds-bar-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.32s;
+}
+.ds-funnel-bar.is-drop { display: flex; gap: 2px; overflow: hidden; background: transparent; }
+.ds-funnel-bar.is-kept { background: var(--hero-accent); }
+.ds-seg { display: block; height: 100%; }
+
+.ds-hero-side {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 16px;
+  margin-left: auto;
+  min-width: 0;
+}
+.ds-fact b { font-size: 1.7rem; }
+.ds-fact span { font-size: 0.75rem; }
+.ds-sources span { font-size: 0.75rem; padding: 3px 9px; }
+
+/* 分类吸顶 + 阅读进度 */
+.ds-toolbar {
+  padding: 12px 40px;
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+.ds-toolbar.is-stuck {
+  background: rgba(251, 248, 241, 0.98);
+  box-shadow: 0 8px 24px rgba(37, 33, 22, 0.1);
+}
+.ds-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+  opacity: 0.8;
+}
+.ds-filters button { font-size: 0.82rem; padding: 6px 11px; }
+.ds-toolbar-note { font-size: 0.75rem; }
+
+/* 左栏速览 */
+.ds-layout {
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: 46px;
+  padding: 26px 40px 40px;
+  align-items: start;
+}
+.ds-rail {
+  position: sticky;
+  top: 58px;
+  align-self: start;
+  max-height: calc(100vh - 78px);
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.ds-rail-block { border-top: 2px solid var(--ink); padding-top: 12px; }
+.ds-rail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.ds-rail-head h3 {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 620;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+.ds-rail-head h3 span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-4);
+  font-weight: 400;
+}
+.ds-rail-head em {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+.ds-index-list a {
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 8px 8px 6px;
+  border-left: 2px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.ds-index-list a span { font-size: 0.75rem; padding-top: 3px; }
+.ds-index-list a em { font-size: 0.875rem; line-height: 1.55; }
+.ds-index-list li.is-active a {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+.ds-index-list li.is-active a span { color: var(--accent); font-weight: 700; }
+.ds-index-list li.is-active a em { color: var(--accent-ink); font-weight: 600; }
+.ds-rail-foot {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--ink-4);
+}
+
+/* 分类与条目字号 */
+.ds-group { scroll-margin-top: 68px; margin-bottom: 30px; }
+.ds-group-head h2 { font-size: 1.35rem; }
+.ds-group-head em { font-size: 0.75rem; }
+.ds-item {
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+  padding: 26px 0 28px;
+  scroll-margin-top: 76px;
+}
+.ds-item-index span {
+  font-size: 2.1rem;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 101, 69, 0.55);
+}
+.ds-item.is-top .ds-item-index span {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 101, 69, 0.55);
+}
+.ds-item-meta { font-size: 0.75rem; }
+.ds-src { font-size: 0.78rem; }
+.ds-top-pick { font-size: 0.75rem; }
+.ds-read { font-size: 0.75rem; }
+.ds-item-title { font-size: 1.5rem; line-height: 1.4; margin-top: 8px; }
+.ds-one { font-size: 1.06rem; line-height: 1.75; }
+.ds-col h4, .ds-persp h4 { font-size: 0.75rem; }
+.ds-col p { font-size: 0.96rem; line-height: 1.8; }
+.ds-persp-list p { font-size: 0.94rem; line-height: 1.75; }
+.ds-stance { font-size: 0.78rem; }
+.ds-quote p { font-size: 0.9rem; }
+.ds-tags span { font-size: 0.75rem; padding: 3px 10px; }
+.ds-open { font-size: 0.75rem; }
+
+/* 页脚区：蒸馏记录 + 怎么读 + 横向管线 */
+.ds-bottom {
+  border-top: 2px solid var(--ink);
+  background: var(--surface-2);
+  padding: 26px 40px 28px;
+}
+.ds-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 46px;
+  margin-bottom: 24px;
+}
+.ds-log-block h3, .ds-howto h3, .ds-pipe-h h3 {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 620;
+  letter-spacing: 0.08em;
+}
+.ds-log {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 20px;
+}
+.ds-log div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 0.78rem;
+}
+.ds-log dt { color: var(--ink-4); white-space: nowrap; }
+.ds-log dd { color: var(--ink-2); text-align: right; }
+.ds-howto p { font-size: 0.875rem; line-height: 1.8; color: var(--ink-2); margin-bottom: 6px; }
+.ds-pipe-h { border-top: 1px solid var(--line); padding-top: 16px; }
+.ds-pipe-h ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 12px;
+}
+.ds-pipe-h li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 9px;
+}
+.ds-pipe-h li b {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+.ds-pipe-h li div { display: flex; flex-direction: column; gap: 2px; }
+.ds-pipe-h li strong { font-size: 0.82rem; letter-spacing: 0.06em; color: var(--ink-2); }
+.ds-pipe-h li span { font-size: 0.75rem; line-height: 1.6; color: var(--ink-4); }
+
+.ds-footer { font-size: 0.75rem; }
+.ds-footer span { line-height: 1.5; }
+
+/* 交互细节 */
+@media (hover: hover) {
+  .ds-index-list a:hover { background: var(--bg-soft); }
+  .ds-tags span:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .ds-filters button:hover { background: var(--bg-soft); }
+  .ds-item-title a:hover { text-decoration-thickness: 1px; }
+}
+
+/* 响应式 */
+@media (max-width: 1120px) {
+  .ds-layout { grid-template-columns: 250px minmax(0, 1fr); gap: 30px; padding: 24px 28px 34px; }
+  .ds-hero-inner { padding: 26px 30px 24px; }
+  .ds-masthead, .ds-datebar, .ds-toolbar, .ds-bottom, .ds-footer { padding-left: 28px; padding-right: 28px; }
+  .ds-funnel { min-width: 300px; }
+  .ds-bottom-grid { gap: 30px; }
+}
+@media (max-width: 900px) {
+  .ds { margin: 12px; }
+  .ds-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ds-rail { display: none; }
+  .ds-hero-inner { padding: 26px 26px 24px; }
+  .ds-hero-foot { gap: 16px 22px; }
+  .ds-funnel { min-width: 0; flex-basis: 100%; }
+  .ds-hero-side { margin-left: 0; width: 100%; justify-content: space-between; }
+  .ds-bottom-grid { grid-template-columns: 1fr; gap: 22px; }
+  .ds-log { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-pipe-h ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-toolbar-note { display: none; }
+}
+@media (max-width: 640px) {
+  .ds { margin: 0; }
+  .ds-masthead { padding: 15px 18px; }
+  .ds-datebar { padding: 9px 18px; }
+  .ds-hero-inner { padding: 24px 18px 22px; }
+  .ds-kicker span:first-child,
+  .ds-kicker i { display: none; }
+  .ds-kicker { gap: 8px; font-size: 0.7rem; }
+  .ds-hero-inner { padding: 20px 18px 20px; }
+  .ds-hero h1 { font-size: 1.6rem; }
+  .ds-overview { -webkit-line-clamp: 2; font-size: 0.94rem; }
+  .ds-hero-watermark { display: none; }
+  .ds-funnel-head { display: none; }
+  .ds-funnel-inline { gap: 6px 12px; }
+  .ds-hero-side { flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; }
+  .ds-fact b { font-size: 1.35rem; }
+  .ds-toolbar { padding: 10px 16px; }
+  .ds-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .ds-filters button { padding: 6px 9px; }
+  .ds-layout { padding: 18px 18px 28px; }
+  .ds-item { grid-template-columns: 38px minmax(0, 1fr); gap: 8px; padding: 22px 0 24px; }
+  .ds-item-index { display: block; padding-top: 4px; }
+  .ds-item-index span { font-size: 1.45rem; }
+  .ds-item-title { font-size: 1.24rem; }
+  .ds-one { font-size: 1rem; }
+  .ds-cols { grid-template-columns: 1fr; gap: 14px; }
+  .ds-persp-list li { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .ds-stance { padding-top: 0; }
+  .ds-bottom { padding: 20px 18px 24px; }
+  .ds-log { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-pipe-h ol { grid-template-columns: 1fr; gap: 10px; }
+  .ds-footer { padding: 14px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ds-reveal, .ds-funnel-bar, .ds-fact b, .ds-funnel-head em { animation: none !important; }
+}
+
+/* 收尾：把剩余的小字补到 12px 左右 */
+.ds-week { font-size: 0.75rem; }
+.ds-quote span { font-size: 0.75rem; }
+.ds-persp h4 span { font-size: 0.75rem; }
+.ds-note { font-size: 0.75rem; line-height: 1.7; }
+.ds-fail strong { font-size: 0.75rem; }
+.ds-fail p { font-size: 0.75rem; }
+.ds-muted { font-size: 0.75rem; }

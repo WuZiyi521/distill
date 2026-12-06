@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { fetchDay, fetchDays } from './api';
 import type { DayMeta, DigestDay, DigestItem } from './types';
 
@@ -36,13 +36,13 @@ function SourceChip({ item }: { item: DigestItem }) {
   );
 }
 
-function ItemCard({ item, index, topPick }: { item: DigestItem; index: number; topPick?: string }) {
+function ItemCard({ item, number, topPick }: { item: DigestItem; number: number; topPick?: string }) {
   const isTop = topPick === item.id;
   const mins = item.reading_minutes || 1;
   return (
-    <article className={`ds-item${isTop ? ' is-top' : ''}`} id={item.id.replace(/[^\w-]/g, '-')}>
+    <article className={`ds-item${isTop ? ' is-top' : ''}`} id={`item-${number}`}>
       <div className="ds-item-index">
-        <span>{String(index + 1).padStart(2, '0')}</span>
+        <span>{String(number).padStart(2, '0')}</span>
       </div>
       <div className="ds-item-main">
         <div className="ds-item-meta">
@@ -123,7 +123,10 @@ export default function DigestPage() {
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState('');
-  const [activeCat, setActiveCat] = useState('全部');
+  const [currentCat, setCurrentCat] = useState('');
+  const [activeId, setActiveId] = useState('');
+  const [stuck, setStuck] = useState(false);
+  const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -146,7 +149,8 @@ export default function DigestPage() {
   const switchDay = async (date: string) => {
     if (date === day?.date) return;
     setLoading(true);
-    setActiveCat('全部');
+    setCurrentCat('');
+    setActiveId('');
     try {
       const d = await fetchDay(date);
       setDay(d.day);
@@ -157,32 +161,100 @@ export default function DigestPage() {
     }
   };
 
-  const categories = useMemo(() => {
-    if (!day) return [];
+  const groups = useMemo(() => {
+    if (!day) return [] as { name: string; gi: number; items: DigestItem[] }[];
     const seen: string[] = [];
     for (const it of day.items) if (!seen.includes(it.category)) seen.push(it.category);
     const sorted = seen.sort((a, b) => {
       const ia = CAT_ORDER.indexOf(a); const ib = CAT_ORDER.indexOf(b);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     });
-    // 编辑首选所在分类置顶，保证 01 号条目第一眼能看到
     const topCat = day.items.find((it) => it.id === day.top_pick)?.category;
-    if (topCat && sorted.includes(topCat)) {
-      return [topCat, ...sorted.filter((c) => c !== topCat)];
-    }
-    return sorted;
+    const names = topCat && sorted.includes(topCat)
+      ? [topCat, ...sorted.filter((c) => c !== topCat)]
+      : sorted;
+    return names.map((name, gi) => ({
+      name,
+      gi,
+      items: day.items.filter((it) => it.category === name),
+    }));
   }, [day]);
 
-  const grouped = useMemo(() => {
-    if (!day) return [] as { name: string; items: DigestItem[]; offset: number }[];
-    const order = new Map<string, number>();
-    day.items.forEach((it, i) => { if (!order.has(it.category)) order.set(it.category, i); });
-    const names = activeCat === '全部' ? categories : categories.filter((c) => c === activeCat);
-    return names.map((name) => {
-      const items = day.items.filter((it) => it.category === name);
-      return { name, items, offset: order.get(name) ?? 0 };
-    });
-  }, [day, activeCat, categories]);
+  const orderedItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const indexById = useMemo(
+    () => new Map(orderedItems.map((it, i) => [it.id, i + 1])),
+    [orderedItems],
+  );
+
+  useEffect(() => {
+    if (!day) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const toolbar = document.querySelector('.ds-toolbar');
+      setStuck(Boolean(toolbar && toolbar.getBoundingClientRect().top <= 0));
+
+      const probe = window.scrollY + 140;
+      let cat = groups[0]?.name ?? '';
+      for (const g of groups) {
+        const el = document.getElementById(`group-${g.gi}`);
+        if (el && el.getBoundingClientRect().top + window.scrollY <= probe) cat = g.name;
+      }
+      setCurrentCat(cat);
+
+      const line = window.innerHeight * 0.42;
+      let active = orderedItems[0]?.id ?? '';
+      for (const it of orderedItems) {
+        const n = indexById.get(it.id);
+        const el = n ? document.getElementById(`item-${n}`) : null;
+        if (el && el.getBoundingClientRect().top <= line) active = it.id;
+      }
+      setActiveId(active);
+
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [day, groups, orderedItems, indexById]);
+
+  const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => {
+    const bar = document.querySelector('.ds-filters') as HTMLElement | null;
+    const el = bar?.querySelector('.is-active') as HTMLElement | null;
+    if (!bar || !el) return;
+    const left = el.getBoundingClientRect().left - bar.getBoundingClientRect().left + bar.scrollLeft;
+    const target = Math.max(0, left - bar.clientWidth / 2 + el.clientWidth / 2);
+    bar.scrollTo({ left: target, behavior: prefersReduced() ? 'auto' : 'smooth' });
+  }, [currentCat]);
+
+  const jumpToGroup = (name: string, gi: number) => {
+    const el = document.getElementById(`group-${gi}`);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 62;
+    window.scrollTo({ top, behavior: prefersReduced() ? 'auto' : 'smooth' });
+    setCurrentCat(name);
+  };
+
+  const jumpToItem = (id: string, n: number) => {
+    const el = document.getElementById(`item-${n}`);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({ top, behavior: prefersReduced() ? 'auto' : 'smooth' });
+    setActiveId(id);
+  };
 
   const total = day?.items.length ?? 0;
   const meta = day ? fmtDate(day.date) : null;
@@ -270,28 +342,25 @@ export default function DigestPage() {
                     <span>蒸馏漏斗</span>
                     <em>{raw} → {kept}</em>
                   </div>
-                  <div className="ds-funnel-row">
-                    <span className="ds-funnel-label">原始</span>
-                    <div className="ds-funnel-track">
-                      <div className="ds-funnel-bar is-raw" style={{ width: '100%' }} />
-                    </div>
-                    <b>{raw}</b>
+                  <div className="ds-funnel-inline">
+                    <span className="is-raw"><b>{raw}</b>原始</span>
+                    <span className="is-drop"><b>{dropped}</b>过滤</span>
+                    <span className="is-kept"><b>{kept}</b>保留</span>
                   </div>
-                  <div className="ds-funnel-row">
-                    <span className="ds-funnel-label">过滤</span>
-                    <div className="ds-funnel-track">
+                  <div className="ds-funnel-track" aria-hidden="true">
+                    {dropped > 0 && (
                       <div className="ds-funnel-bar is-drop" style={{ width: `${pct(dropped)}%` }}>
                         {dropEntries.map(([reason, v], i) => (
                           <span
                             key={reason}
                             className={`ds-seg s${i % 3}`}
-                            style={{ width: `${dropped ? (v / dropped) * 100 : 0}%` }}
+                            style={{ width: `${(v / dropped) * 100}%` }}
                             title={`${reason} ${v}`}
                           />
                         ))}
                       </div>
-                    </div>
-                    <b>{dropped}</b>
+                    )}
+                    <div className="ds-funnel-bar is-kept" style={{ width: `${pct(kept)}%` }} />
                   </div>
                   {dropEntries.length > 0 && (
                     <div className="ds-funnel-reasons">
@@ -300,13 +369,6 @@ export default function DigestPage() {
                       ))}
                     </div>
                   )}
-                  <div className="ds-funnel-row">
-                    <span className="ds-funnel-label">保留</span>
-                    <div className="ds-funnel-track">
-                      <div className="ds-funnel-bar is-kept" style={{ width: `${pct(kept)}%` }} />
-                    </div>
-                    <b>{kept}</b>
-                  </div>
                 </div>
                 <div className="ds-hero-side ds-reveal" style={{ '--delay': '300ms' } as CSSProperties}>
                   <div className="ds-fact">
@@ -324,68 +386,73 @@ export default function DigestPage() {
             </div>
           </section>
 
-          <div className="ds-toolbar">
-            <div className="ds-filters" role="tablist" aria-label="分类筛选">
-              <button
-                type="button"
-                className={activeCat === '全部' ? 'is-active' : ''}
-                onClick={() => setActiveCat('全部')}
-              >
-                全部<span>{total}</span>
-              </button>
-              {categories.map((c) => (
+          <div className={`ds-toolbar${stuck ? ' is-stuck' : ''}`}>
+            <span ref={progressRef} className="ds-progress" aria-hidden="true" />
+            <div className="ds-filters" role="navigation" aria-label="分类导航">
+              {groups.map((g) => (
                 <button
-                  key={c}
+                  key={g.name}
                   type="button"
-                  className={activeCat === c ? 'is-active' : ''}
-                  onClick={() => setActiveCat(c)}
+                  className={currentCat === g.name ? 'is-active' : ''}
+                  aria-current={currentCat === g.name ? 'true' : undefined}
+                  onClick={() => jumpToGroup(g.name, g.gi)}
                 >
-                  {c}<span>{day.items.filter((i) => i.category === c).length}</span>
+                  {g.name}<span>{g.items.length}</span>
                 </button>
               ))}
             </div>
-            <span className="ds-toolbar-note">观点对照仅基于原文材料，不额外编造</span>
+            <span className="ds-toolbar-note">观点对照仅当材料有分歧时出现</span>
           </div>
 
           <div className="ds-layout">
-            <div className="ds-feed">
-              {grouped.map((g) => (
-                <section className="ds-group" key={g.name}>
-                  <div className="ds-group-head">
-                    <h2>{g.name}</h2>
-                    <span className="ds-group-line" />
-                    <em>{String(g.items.length).padStart(2, '0')} 条</em>
-                  </div>
-                  {g.items.map((it) => (
-                    <ItemCard
-                      key={it.id}
-                      item={it}
-                      index={day.items.findIndex((x) => x.id === it.id)}
-                      topPick={day.top_pick}
-                    />
-                  ))}
-                </section>
-              ))}
-              {grouped.length === 0 && <p className="ds-muted pad">这个分类今天没有内容。</p>}
-            </div>
-
             <aside className="ds-rail">
-              <section className="ds-rail-block">
-                <h3>今日速览 <span>INDEX</span></h3>
+              <section className="ds-rail-block ds-index-block">
+                <div className="ds-rail-head">
+                  <h3>今日速览 <span>INDEX</span></h3>
+                  <em>{total} 条</em>
+                </div>
                 <ol className="ds-index-list">
-                  {day.items.map((it, i) => (
-                    <li key={it.id} className={it.id === day.top_pick ? 'is-top' : ''}>
-                      <a href={`#${it.id.replace(/[^\w-]/g, '-')}`}>
+                  {orderedItems.map((it, i) => (
+                    <li key={it.id} className={it.id === activeId ? 'is-active' : ''}>
+                      <a
+                        href={`#item-${i + 1}`}
+                        aria-current={it.id === activeId ? 'true' : undefined}
+                        onClick={(e) => { e.preventDefault(); jumpToItem(it.id, i + 1); }}
+                      >
                         <span>{String(i + 1).padStart(2, '0')}</span>
                         <em>{it.title}</em>
                       </a>
                     </li>
                   ))}
                 </ol>
+                <p className="ds-rail-foot">点击标题跳到条目；原文链接在每条末尾。</p>
               </section>
+            </aside>
 
-              <section className="ds-rail-block">
-                <h3>蒸馏记录 <span>LOG</span></h3>
+            <div className="ds-feed">
+              {groups.map((g) => (
+                <section className="ds-group" key={g.name} id={`group-${g.gi}`}>
+                  <div className="ds-group-head">
+                    <h2>{g.name}</h2>
+                    <span className="ds-group-line" />
+                    <em>{String(g.items.length).padStart(2, '0')} 条</em>
+                  </div>
+                  {g.items.map((it) => (
+                    <ItemCard key={it.id} item={it} number={indexById.get(it.id) ?? 0} topPick={day.top_pick} />
+                  ))}
+                </section>
+              ))}
+              {groups.length === 0 && <p className="ds-muted pad">今天没有可读的内容。</p>}
+            </div>
+          </div>
+
+          <div className="ds-bottom">
+            <div className="ds-bottom-grid">
+              <section className="ds-log-block">
+                <div className="ds-rail-head">
+                  <h3>蒸馏记录 <span>LOG</span></h3>
+                  <em>{day.date}</em>
+                </div>
                 <dl className="ds-log">
                   <div><dt>原始信息</dt><dd>{day.stats.raw} 条</dd></div>
                   <div><dt>保留</dt><dd>{day.stats.kept} 条</dd></div>
@@ -398,32 +465,32 @@ export default function DigestPage() {
                   <div className="ds-fail">
                     <strong>信源异常，已自动绕过</strong>
                     {day.failures.map((f) => (
-                      <p key={f.source}><span>{f.label}</span>{f.error}</p>
+                      <p key={`${f.source}-${f.error.slice(0, 8)}`}><span>{f.label}</span>{f.error}</p>
                     ))}
                   </div>
                 )}
-                {day.offline_fallback && (
-                  <p className="ds-note">本次使用离线样例，演示不依赖网络。</p>
-                )}
+                {day.offline_fallback && <p className="ds-note">本次使用离线样例，演示不依赖网络。</p>}
               </section>
 
-              <section className="ds-rail-block">
-                <h3>蒸馏管线 <span>PIPELINE</span></h3>
-                <ol className="ds-pipe">
-                  <li><b>01</b><div><strong>采集</strong><span>B站稍后再看 · 知乎热榜</span></div></li>
-                  <li><b>02</b><div><strong>清洗</strong><span>去重 · 去广告 · 过短过滤 · 分类</span></div></li>
-                  <li><b>03</b><div><strong>提炼</strong><span>一句话 · 值得看 · 影响 · 观点对照</span></div></li>
-                  <li><b>04</b><div><strong>成报</strong><span>按天归档，一页读完</span></div></li>
-                </ol>
-              </section>
-
-              <section className="ds-rail-block is-note">
+              <section className="ds-howto">
                 <h3>怎么读 <span>HOW TO READ</span></h3>
                 <p>先读「一句话」，再决定要不要看「为什么值得看」。</p>
-                <p>「影响分析」是编辑判断，不是事实；「观点对照」只抽取原文里的不同立场。</p>
-                <p className="ds-rail-sign">情报蒸馏 · Distill<br /><span>把每天海量的信息蒸馏成一份值得读的精华</span></p>
+                <p>「影响分析」是编辑判断，不是事实；「观点对照」只抽取原文里的不同立场，材料里没有分歧就不显示。</p>
               </section>
-            </aside>
+            </div>
+
+            <section className="ds-pipe-h">
+              <div className="ds-rail-head">
+                <h3>蒸馏管线 <span>PIPELINE</span></h3>
+                <em>一条命令，一天一份</em>
+              </div>
+              <ol>
+                <li><b>01</b><div><strong>采集</strong><span>B站稍后再看 · 知乎热榜</span></div></li>
+                <li><b>02</b><div><strong>清洗</strong><span>去重 · 去广告 · 过短过滤 · 分类</span></div></li>
+                <li><b>03</b><div><strong>提炼</strong><span>一句话 · 值得看 · 影响 · 观点对照</span></div></li>
+                <li><b>04</b><div><strong>成报</strong><span>按天归档，一页读完</span></div></li>
+              </ol>
+            </section>
           </div>
         </>
       )}

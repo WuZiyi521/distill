@@ -257,7 +257,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
   <li><strong>清洗与筛选：</strong>去 HTML、零宽字符与实体；过滤过短、无意义、广告导流；按标题相似度去重；关键词规则分入六类。</li>
   <li><strong>逐条蒸馏：</strong>每条输出一句话摘要、为什么值得看、影响分析、观点对照、热评补充、标签与阅读时长。</li>
   <li><strong>当日综述：</strong>整批再生成今日一句话、2–3 句综述与一条「编辑首选」。</li>
-  <li><strong>成报与归档：</strong>按天写入 JSON，前端同源读取；页面支持分类筛选与日期切换。</li>
+  <li><strong>成报与归档：</strong>按天写入 JSON，前端同源读取；页面支持分类导航与日期切换。</li>
 </ol>
 
 <h3>2.2 一条信息卡解剖</h3>
@@ -272,7 +272,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
 
 <h3>2.3 页面与状态</h3>
 <ul class="clean">
-  <li><strong>分类筛选：</strong>全部 / AI 与科技 / 商业与职场 / 社会与公共 / 科学与文化 / 生活与健康 / 杂项，计数实时从条目计算。</li>
+  <li><strong>分类导航：</strong>AI 与科技 / 商业与职场 / 社会与公共 / 科学与文化 / 生活与健康 / 杂项，计数实时从条目计算；吸顶并随滚动高亮，点击平滑跳到对应分区。</li>
   <li><strong>归档切换：</strong>按天读取，默认最新；日期条来自 <code>/api/days</code>，不写死。</li>
   <li><strong>编辑首选：</strong>当日最值得先读的一条，在列表与速览索引中同时标记。</li>
   <li><strong>首屏漏斗：</strong>原始条数 → 过滤（按原因拆分）→ 保留条数，全部来自当天真实统计。</li>
@@ -283,7 +283,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
 <div class="twocol">
   <div>
     <h4>编号即优先级</h4>
-    <p class="small">01 是当日编辑首选，编号与右栏索引一致；分类分组不打断「先读哪条」的判断。</p>
+    <p class="small">01 是当日编辑首选，编号与左侧速览索引一致；分类分组不打断「先读哪条」的判断。</p>
   </div>
   <div>
     <h4>观点对照是版式核心</h4>
@@ -298,7 +298,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
   <img src="../screenshots/daily-section.png" alt="条目区" />
   <figcaption>条目区：编号、来源与分类、一句话、为什么值得看 / 影响分析双栏、观点对照、热评、标签与原文入口。</figcaption>
 </figure>
-<p class="small plate-note">从左到右读：来源与分类 → 一句话 → 为什么值得看 / 影响分析 → 观点对照 → 热评与标签；右栏是当日速览、蒸馏记录与管线说明。截图来自 2026-12-07 的真实运行结果。</p>
+<p class="small plate-note">从左到右读：来源与分类 → 一句话 → 为什么值得看 / 影响分析 → 观点对照 → 热评与标签；左侧是今日速览，页底是蒸馏记录与四步管线。截图来自 2026-12-07 的真实运行结果。</p>
 </div>
 
 
@@ -389,7 +389,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
 <h3>3.5 可靠性设计</h3>
 <table>
   <tr><th style="width:26%">故障</th><th>系统行为</th><th style="width:26%">用户看到</th></tr>
-  <tr><td>单个信源失败</td><td>只写入 <code>failures</code>，另一信源照常出报</td><td>右栏「信源异常，已自动绕过」</td></tr>
+  <tr><td>单个信源失败</td><td>只写入 <code>failures</code>，另一信源照常出报</td><td>页底「信源异常，已自动绕过」</td></tr>
   <tr><td>全部信源失败</td><td>自动回落到真实抓取的 fixtures，置 <code>offline_fallback</code></td><td>状态徽标 + 离线说明</td></tr>
   <tr><td>LLM 超时 / 限流</td><td>单条重试后规则降级，不阻塞其它条目</td><td>条目上的降级标记</td></tr>
   <tr><td>API 不可用</td><td>前端回落到内置 <code>sample-day.json</code></td><td>「离线样例」，不白屏</td></tr>
@@ -450,7 +450,7 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;le
 <h4>已验证</h4>
     <ul class="clean">
       <li>一条命令跑完整天：抓取 → 清洗 → 提炼 → 落盘。</li>
-      <li>两源合并、分类筛选、日期归档、原文外链。</li>
+      <li>两源合并、分类导航、日期归档、原文外链。</li>
       <li>单源失败隔离；全部失败自动回落样例。</li>
       <li>断网 <code>--fixtures</code> 0.1 秒出报、0 次网络请求。</li>
       <li>前端断 API 回落内置样例，不白屏。</li>
