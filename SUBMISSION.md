@@ -18,7 +18,7 @@
 | 可运行体验链接 | 必交；评委可直接操作 | ✅ 公网可访问，无需登录 | https://west-traveling-gale-thereafter.trycloudflare.com |
 | 产品说明书 | 必交；初审重点 | ✅ 13 页 PDF | `产品说明书-情报蒸馏-Distill.pdf` |
 | 代码仓库链接 | 选交 | ✅ 公开仓库 | https://github.com/WuZiyi521/distill |
-| 演示视频 | 选交 | 🔄 M4 制作中（前端特化）；可用 3 分钟脚本现场讲 | 见下方演示脚本 |
+| 演示视频 | 选交 | — 不做视频；以可运行链接 + 产品说明书为主 | 见下方现场演示脚本 |
 
 > 公网体验链接基于 cloudflared 临时隧道，进程在服务器上常驻；若提交前链接失效，运行 `scripts/tunnel.sh` 重新生成并把新地址填回本表（同时更新 PDF 封面）。
 
