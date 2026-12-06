@@ -1,0 +1,146 @@
+:root {
+  --font-ui: 'Noto Sans SC Variable', 'Space Grotesk Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Noto Sans SC Variable', 'PingFang SC', sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Noto Serif SC Variable', 'Songti SC', SimSun, serif;
+  --font-mono: 'Space Grotesk Variable', 'SFMono-Regular', Consolas, monospace;
+
+  --outer-bg: #e8e1d4;
+  --bg: #f4f0e7;
+  --bg-soft: #efeae0;
+  --surface: #fbf8f1;
+  --surface-2: #f1ece2;
+  --surface-3: #e7e1d5;
+  --surface-4: #dcd4c6;
+  --ink: #201e1a;
+  --ink-2: #5b574f;
+  --ink-3: #756f65;
+  --ink-4: #837c70;
+  --line: rgba(32, 30, 26, 0.11);
+  --line-strong: rgba(32, 30, 26, 0.2);
+  --line-soft: rgba(32, 30, 26, 0.055);
+  --accent: #c96545;
+  --accent-strong: #b45538;
+  --accent-soft: #f3ded4;
+  --accent-ink: #8b3e29;
+  --gold: #a47c43;
+  --gold-soft: #f0e5d0;
+  --mint: #5a7465;
+  --mint-soft: #e6ece6;
+  --pending: #a4752e;
+  --pending-soft: #f3e8d4;
+  --danger: #a94c3a;
+  --danger-soft: #f4dfd9;
+  --success: #5a7465;
+
+  --hero-bg: #1d1b17;
+  --hero-bg-soft: #25221c;
+  --hero-ink: #f4f0e6;
+  --hero-ink-2: #b9b2a5;
+  --hero-ink-3: #a0988b;
+  --hero-line: rgba(244, 240, 230, 0.12);
+  --hero-line-strong: rgba(244, 240, 230, 0.22);
+  --hero-accent: #e88b6b;
+  --hero-gold: #d2ad73;
+  --hero-mint: #a2b7a4;
+
+  --tone-starport: #c96a4d;
+  --tone-starport-soft: #f2ddd4;
+  --tone-starport-ink: #8b3f29;
+  --tone-blockfront: #667d6d;
+  --tone-blockfront-soft: #e5ebe4;
+  --tone-blockfront-ink: #43584b;
+  --tone-paperbound: #a9844c;
+  --tone-paperbound-soft: #efe6d3;
+  --tone-paperbound-ink: #6f5226;
+
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-frame: 0 24px 70px rgba(37, 33, 22, 0.12), 0 2px 8px rgba(37, 33, 22, 0.05);
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 12px 36px rgba(39, 35, 24, 0.045);
+  --shadow-float: 0 24px 60px rgba(22, 19, 12, 0.2);
+  --sidebar-width: 248px;
+  --topbar-height: 78px;
+  --content-gutter: 34px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+html[data-theme='dark'] {
+  --outer-bg: #0b0a08;
+  --bg: #151411;
+  --bg-soft: #191713;
+  --surface: #1d1a16;
+  --surface-2: #23201b;
+  --surface-3: #2c2821;
+  --surface-4: #373128;
+  --ink: #f1ede3;
+  --ink-2: #b2aca0;
+  --ink-3: #999287;
+  --ink-4: #898277;
+  --line: rgba(241, 237, 227, 0.1);
+  --line-strong: rgba(241, 237, 227, 0.2);
+  --line-soft: rgba(241, 237, 227, 0.05);
+  --accent: #e0886b;
+  --accent-strong: #f0a088;
+  --accent-soft: rgba(224, 136, 107, 0.14);
+  --accent-ink: #f2b19c;
+  --gold: #d1ae76;
+  --gold-soft: rgba(209, 174, 118, 0.12);
+  --mint: #9bb5a2;
+  --mint-soft: rgba(155, 181, 162, 0.12);
+  --pending: #d3a05e;
+  --pending-soft: rgba(211, 160, 94, 0.11);
+  --danger: #e0907c;
+  --danger-soft: rgba(224, 144, 124, 0.12);
+  --success: #9bb5a2;
+
+  --hero-bg: #201d18;
+  --hero-bg-soft: #28241e;
+  --hero-ink: #f2eee4;
+  --hero-ink-2: #b4ada0;
+  --hero-ink-3: #a29a8e;
+  --hero-line: rgba(242, 238, 228, 0.11);
+  --hero-line-strong: rgba(242, 238, 228, 0.2);
+  --hero-accent: #e78e70;
+  --hero-gold: #d5b078;
+  --hero-mint: #a3b9a5;
+
+  --tone-starport: #e09276;
+  --tone-starport-soft: rgba(224, 146, 118, 0.11);
+  --tone-starport-ink: #f0b39d;
+  --tone-blockfront: #9db5a5;
+  --tone-blockfront-soft: rgba(157, 181, 165, 0.1);
+  --tone-blockfront-ink: #c2d5c7;
+  --tone-paperbound: #d0ae76;
+  --tone-paperbound-soft: rgba(208, 174, 118, 0.1);
+  --tone-paperbound-ink: #e7cfa2;
+
+  --shadow-frame: 0 30px 90px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 14px 40px rgba(0, 0, 0, 0.18);
+  --shadow-float: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+.tone-starport {
+  --tone: var(--tone-starport);
+  --tone-soft: var(--tone-starport-soft);
+  --tone-ink: var(--tone-starport-ink);
+}
+
+.tone-blockfront {
+  --tone: var(--tone-blockfront);
+  --tone-soft: var(--tone-blockfront-soft);
+  --tone-ink: var(--tone-blockfront-ink);
+}
+
+.tone-paperbound {
+  --tone: var(--tone-paperbound);
+  --tone-soft: var(--tone-paperbound-soft);
+  --tone-ink: var(--tone-paperbound-ink);
+}
+
+html[data-density='compact'] {
+  --content-gutter: 26px;
+  --topbar-height: 68px;
+}

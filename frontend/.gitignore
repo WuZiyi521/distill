@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.shots/
+.chrome-data*/
+*.log
+.DS_Store
+
+*.tsbuildinfo

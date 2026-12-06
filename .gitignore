@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+data/logs/
+frontend/tsconfig.*.tsbuildinfo
+screenshots/*.tmp
+bin/
+M4-BRIEF.md
+docs/.product.build.html
+frontend-m4/
+screenshots/m4-*

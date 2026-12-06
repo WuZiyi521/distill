@@ -1,0 +1,289 @@
+{
+ "source": "bilibili",
+ "date": "2026-12-07",
+ "note": "真实抓取样例，供离线演示；不含任何凭证。",
+ "items": [
+  {
+   "id": "bilibili:BV1xRkkz9Ewo",
+   "source": "bilibili",
+   "title": "USB-C 与 DP 互转原理：同样是 C 转 DP，单向线和双向转接头差在哪？｜DP Alt Mode 引脚对应与握手抓包",
+   "url": "https://www.bilibili.com/video/BV1xRkkz9Ewo",
+   "author": "世界隐性",
+   "excerpt": "同样是 USB-C 和 DP 互转，为什么很多转接线的页面要标“仅支持单向”，有的转接头却两个方向都能用？C 转 DP 的线反过来插，为什么显示器没有画面？ 这期从两个接口的针脚讲起，用 PD 协议分析仪抓包，对着芯片手册看 C 转 DP、DP 转 C 和双向转接头各自是怎么做的。 标准与资料 ・USB Type-C Cable and Connector Specification（USB-IF） ・USB Power Delivery Specification（USB-IF） ・DisplayP",
+   "published_at": "2026-12-03T21:39:51+08:00",
+   "duration": 775,
+   "heat": "26234 播放",
+   "heat_value": 26234.0,
+   "comments": [
+    {
+     "like": 89,
+     "text": "难得高质量通用串行总线丙型端口视频，使我私有协议旋转"
+    },
+    {
+     "like": 128,
+     "text": "DP转C其实只短暂的火过一阵子，就是元宇宙概念出来的时候，ar眼镜快速增长，ar眼镜自己算力不足，需要高性能显卡渲染画面给头显，就需要这种dp转C，20系RTX显卡还有部分高端型号自带Type-C。后来随着元宇宙概念的破碎也就没什么产品做了。因为绝大多数显示设备支持C输入的设备都有HDMI或者dp输入，几乎只有小尺寸的"
+    },
+    {
+     "like": 57,
+     "text": "DP-C这个市场太孤儿了[doge]"
+    },
+    {
+     "like": 17,
+     "text": "Type C改得相当复杂。业内也很少熟悉全部。"
+    },
+    {
+     "like": 2,
+     "text": "c口太拉了 这个口物理上不适合用来接投屏 c口本身就是一拽就掉而且是有晃动的 还得是dp和hd或者minidp 做成c口难道为了直接给显示器供电？"
+    }
+   ],
+   "extra": {
+    "duration_text": "12:55",
+    "tname": "软件应用",
+    "has_subtitle": false,
+    "desc": "同样是 USB-C 和 DP 互转，为什么很多转接线的页面要标“仅支持单向”，有的转接头却两个方向都能用？C 转 DP 的线反过来插，为什么显示器没有画面？ 这期从两个接口的针脚讲起，用 PD 协议分析仪抓包，对着芯片手册看 C 转 DP、DP 转 C 和双向转接头各自是怎么做的。 标准与资料 ・USB Type-C Cable and Connector Specification（USB-IF） ・USB Power Delivery Specification（USB-IF） ・DisplayP",
+    "stat": {
+     "view": 26234,
+     "reply": 123,
+     "favorite": 916,
+     "like": 1172
+    },
+    "added_at": 1796533078
+   }
+  },
+  {
+   "id": "bilibili:BV1TgCAzLEn1",
+   "source": "bilibili",
+   "title": "恭喜你，发明了 .exe 和 .dll",
+   "url": "https://www.bilibili.com/video/BV1TgCAzLEn1",
+   "author": "钅离_LX",
+   "excerpt": "你手里只有 6 个字节的机器码。Windows 不认识它？贴个暗号。不知道从哪跑？写上起点。有人拿到 DOS 下一跑就卡死？前面再放个 DOS 认得的开头……每遇到一个具体的麻烦，就给文件加一块砖。最后打开系统自带的记事本和 kernel32.dll，骨架一模一样。 参考：Microsoft Learn《PE Format》 音乐 《Hip Shop》— Toby Fox（DELTARUNE Chapter 1 OST） 原版：https://tobyfox.bandcamp.com/track/hi",
+   "published_at": "2026-12-05T20:31:21+08:00",
+   "duration": 391,
+   "heat": "29078 播放",
+   "heat_value": 29078.0,
+   "comments": [
+    {
+     "like": 12,
+     "text": "明显的AI风味视频[笑哭]，也很明显的没有讲清楚知识。"
+    },
+    {
+     "like": 10,
+     "text": "能看懂的也是肉编器了👍"
+    },
+    {
+     "like": 6,
+     "text": "视频给我一种很努力想让我看懂的感觉,文案给我一种很摆烂的感觉,很多前言不搭后语的"
+    },
+    {
+     "like": 61,
+     "text": "学会了，汇编器在哪领？[Akie秋绘_可爱]"
+    },
+    {
+     "like": 10,
+     "text": "exe:executable(可执行文件) dll:Dynamic Link Library(动态链接库)"
+    }
+   ],
+   "extra": {
+    "duration_text": "6:31",
+    "tname": "计算机技术",
+    "has_subtitle": false,
+    "desc": "你手里只有 6 个字节的机器码。Windows 不认识它？贴个暗号。不知道从哪跑？写上起点。有人拿到 DOS 下一跑就卡死？前面再放个 DOS 认得的开头……每遇到一个具体的麻烦，就给文件加一块砖。最后打开系统自带的记事本和 kernel32.dll，骨架一模一样。 参考：Microsoft Learn《PE Format》 音乐 《Hip Shop》— Toby Fox（DELTARUNE Chapter 1 OST） 原版：https://tobyfox.bandcamp.com/track/hi",
+    "stat": {
+     "view": 29078,
+     "reply": 96,
+     "favorite": 1586,
+     "like": 969
+    },
+    "added_at": 1796532961
+   }
+  },
+  {
+   "id": "bilibili:BV1hH1UzHELw",
+   "source": "bilibili",
+   "title": "道德感越低，配得感越高",
+   "url": "https://www.bilibili.com/video/BV1hH1UzHELw",
+   "author": "十三只牛",
+   "excerpt": "",
+   "published_at": "2026-11-30T19:45:00+08:00",
+   "duration": 1004,
+   "heat": "289455 播放",
+   "heat_value": 289455.0,
+   "comments": [
+    {
+     "like": 269,
+     "text": "极端利己主义这种动物本性的东西，我从来不觉得这有多高明。这他妈不是5岁小孩自然都能悟出来的东西吗？利己得过分是不是有点惹人厌了？这种人真的能融入其他团体和组织吗？"
+    },
+    {
+     "like": 86,
+     "text": "前几年，杨笠说男人“那么普通却又那么自信”，转个头 到它们形容自己的时候就包装得高大上了“配得感”，实际上依然是“自身很普通，但是觉得自己配得上一切好的东西”，普信克苏鲁生物"
+    },
+    {
+     "like": 84,
+     "text": "他们说因为女装质量差，所以退货率高。 其实不然。反而是因为得罪了女装的商家。认为这种性别只配穿垃圾的衣服。"
+    },
+    {
+     "like": 77,
+     "text": "没有道德的人最喜欢占领道德高地，然后假装道德高尚，获得谴责别人的权力"
+    },
+    {
+     "like": 109,
+     "text": "性压抑理论真的恶心，我在忧心我们国家未来，它把一切归于下三路"
+    }
+   ],
+   "extra": {
+    "duration_text": "16:44",
+    "tname": "社科·法律·心理",
+    "has_subtitle": false,
+    "desc": "是时候提高网速了",
+    "stat": {
+     "view": 289455,
+     "reply": 2271,
+     "favorite": 10059,
+     "like": 20101
+    },
+    "added_at": 1796458638
+   }
+  },
+  {
+   "id": "bilibili:BV1u7sA6REpR",
+   "source": "bilibili",
+   "title": "AI 生成实时 3D 的真相：差距不在模型，在提示词写法。VibeCoding 封神提示词拆解｜AI 实时 3D 的工程密码",
+   "url": "https://www.bilibili.com/video/BV1u7sA6REpR",
+   "author": "RepinSky",
+   "excerpt": "拆解封神的 WebGPU 水下场景 VibeCoding 提示词。重点：不要只堆美术词，用工程化思路写提示词，带优先级、约束、量化性能、验收闭环，AI 才能产出稳定可用的实时 3D 项目。 板书公式可直接抄。 #游戏工程侦探 #VibeCoding #WebGPU #AI 提示词 #程序化 3D #实时渲染 #AI 代码生成 “搭建一个可在浏览器中运行的实时奇幻水下场景。只需要视觉效果精美，并支持自由相机漫游穿行。 优先级（出现冲突时按此顺序取舍） 画面视觉品质 在目标硬件规格下稳定的帧时序 打包体积小",
+   "published_at": "2026-11-16T20:16:15+08:00",
+   "duration": 205,
+   "heat": "2449 播放",
+   "heat_value": 2449.0,
+   "comments": [
+    {
+     "like": 1,
+     "text": "@wcffe 这条只有十几个播放，但讲得比很多爆款实在：写提示词别堆美术词，要给优先级、约束、性能指标和验收闭环。最后那句「板书公式可以直接抄」，是真给东西。"
+    },
+    {
+     "like": 0,
+     "text": "为什么要禁止three.js？"
+    },
+    {
+     "like": 0,
+     "text": "@枫语元熙 那个只看渲染结果不看代码的评审agent，才是真狠"
+    },
+    {
+     "like": 1,
+     "text": "[支持][支持][支持][支持][支持][支持]"
+    },
+    {
+     "like": 0,
+     "text": "@playerswho 这条只有几百播放，但讲的是我每天在犯的错：给 AI 的提示词不该堆形容词，要写冲突优先级、硬约束、量化指标，最后还得给一个只看结果不看代码的评审。我把它当任务书模板收了。"
+    }
+   ],
+   "extra": {
+    "duration_text": "3:25",
+    "tname": "野生技能协会",
+    "has_subtitle": false,
+    "desc": "拆解封神的 WebGPU 水下场景 VibeCoding 提示词。重点：不要只堆美术词，用工程化思路写提示词，带优先级、约束、量化性能、验收闭环，AI 才能产出稳定可用的实时 3D 项目。 板书公式可直接抄。 #游戏工程侦探 #VibeCoding #WebGPU #AI 提示词 #程序化 3D #实时渲染 #AI 代码生成 “搭建一个可在浏览器中运行的实时奇幻水下场景。只需要视觉效果精美，并支持自由相机漫游穿行。 优先级（出现冲突时按此顺序取舍） 画面视觉品质 在目标硬件规格下稳定的帧时序 打包体积小",
+    "stat": {
+     "view": 2449,
+     "reply": 18,
+     "favorite": 279,
+     "like": 79
+    },
+    "added_at": 1796350272
+   }
+  },
+  {
+   "id": "bilibili:BV1vd1NzuE6B",
+   "source": "bilibili",
+   "title": "没开智的学生是什么样子的？",
+   "url": "https://www.bilibili.com/video/BV1vd1NzuE6B",
+   "author": "小帅奇闻",
+   "excerpt": "",
+   "published_at": "2026-11-29T07:00:00+08:00",
+   "duration": 183,
+   "heat": "72623 播放",
+   "heat_value": 72623.0,
+   "comments": [
+    {
+     "like": 565,
+     "text": "这种人最可怜了，没惹什么事还要被某些人说这说那的"
+    },
+    {
+     "like": 34,
+     "text": "随便给别人贴标签很有意思吗"
+    },
+    {
+     "like": 4,
+     "text": "互联网对普通人的围剿到这个程度了吗？"
+    },
+    {
+     "like": 151,
+     "text": "性格内向是没开智？牛逼[笑哭]"
+    },
+    {
+     "like": 90,
+     "text": "一般没开智的人只会点评这个点评那个[doge]"
+    }
+   ],
+   "extra": {
+    "duration_text": "3:03",
+    "tname": "科学科普",
+    "has_subtitle": false,
+    "desc": "",
+    "stat": {
+     "view": 72623,
+     "reply": 133,
+     "favorite": 677,
+     "like": 2168
+    },
+    "added_at": 1796349714
+   }
+  },
+  {
+   "id": "bilibili:BV1xRyRzFExy",
+   "source": "bilibili",
+   "title": "大学生创业项目推荐01：光刻机从原理到量产",
+   "url": "https://www.bilibili.com/video/BV1xRyRzFExy",
+   "author": "中国光学工程学会",
+   "excerpt": "如何迅速赚到 5000 亿美金？很简单，造出这台机器就行。 不过先看看创业门槛：180 吨，10 万多个零件，运一台要 3 架波音 747，全世界目前只有一家公司能量产。 5 分钟，从一滴锡讲到一层十几纳米的电路。",
+   "published_at": "2026-11-24T08:59:30+08:00",
+   "duration": 355,
+   "heat": "166491 播放",
+   "heat_value": 166491.0,
+   "comments": [
+    {
+     "like": 1291,
+     "text": "听起来不难，我毕设就做这个了"
+    },
+    {
+     "like": 279,
+     "text": "帝阶功法在此，诸位怎么不学啊[热]"
+    },
+    {
+     "like": 232,
+     "text": "谁家全收集少爷想创业，这不是有项目了吗[doge]"
+    },
+    {
+     "like": 710,
+     "text": "[doge_金箍]我搓出来还用写毕业论文吗"
+    },
+    {
+     "like": 23,
+     "text": "这玩意是多个国家顶尖技术的集大成者，我国要是造出来，基本上真就世界第一了，因为光刻机是全球5000多家科技企业的技术集合体，少一个都不行，要真是一国造出来，那基本上等于我国科技超越全球了"
+    }
+   ],
+   "extra": {
+    "duration_text": "5:55",
+    "tname": "科学科普",
+    "has_subtitle": false,
+    "desc": "如何迅速赚到 5000 亿美金？很简单，造出这台机器就行。 不过先看看创业门槛：180 吨，10 万多个零件，运一台要 3 架波音 747，全世界目前只有一家公司能量产。 5 分钟，从一滴锡讲到一层十几纳米的电路。",
+    "stat": {
+     "view": 166491,
+     "reply": 1640,
+     "favorite": 4650,
+     "like": 11438
+    },
+    "added_at": 1796296733
+   }
+  }
+ ]
+}

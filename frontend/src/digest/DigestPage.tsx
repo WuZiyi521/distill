@@ -1,0 +1,395 @@
+import { useEffect, useMemo, useState } from 'react';
+import { fetchDay, fetchDays } from './api';
+import type { DayMeta, DigestDay, DigestItem } from './types';
+
+const CN_WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const CAT_ORDER = ['AI 与科技', '商业与职场', '社会与公共', '科学与文化', '生活与健康', '杂项'];
+
+function fmtDate(date: string): { full: string; cn: string; week: string } {
+  const d = new Date(`${date}T00:00:00+08:00`);
+  if (Number.isNaN(d.getTime())) return { full: date, cn: date, week: '' };
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    full: `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`,
+    cn: `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`,
+    week: CN_WEEK[d.getDay()],
+  };
+}
+
+function DropMark() {
+  return (
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" className="ds-mark-svg">
+      <path d="M16 3.5c4.6 5.2 8.6 9.9 8.6 15.1a8.6 8.6 0 1 1-17.2 0C7.4 13.4 11.4 8.7 16 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M16 10.2c2.5 3 4.6 5.6 4.6 8.6a4.6 4.6 0 1 1-9.2 0c0-3 2.1-5.6 4.6-8.6Z" fill="currentColor" opacity=".18" />
+      <circle cx="16" cy="19" r="2.1" fill="currentColor" />
+    </svg>
+  );
+}
+
+function SourceChip({ item }: { item: DigestItem }) {
+  const isBili = item.source === 'bilibili';
+  return (
+    <span className={`ds-src ${isBili ? 'is-bili' : 'is-zhihu'}`}>
+      <i aria-hidden="true" />
+      {item.source_label || (isBili ? 'B站' : '知乎')}
+    </span>
+  );
+}
+
+function ItemCard({ item, index, topPick }: { item: DigestItem; index: number; topPick?: string }) {
+  const isTop = topPick === item.id;
+  const mins = item.reading_minutes || 1;
+  return (
+    <article className={`ds-item${isTop ? ' is-top' : ''}`} id={item.id.replace(/[^\w-]/g, '-')}>
+      <div className="ds-item-index">
+        <span>{String(index + 1).padStart(2, '0')}</span>
+      </div>
+      <div className="ds-item-main">
+        <div className="ds-item-meta">
+          <SourceChip item={item} />
+          <span className="ds-cat">{item.category}</span>
+          {item.heat && <span className="ds-dot">{item.heat}</span>}
+          {isTop && <span className="ds-top-pick">编辑首选</span>}
+          <span className="ds-read">{mins} min</span>
+        </div>
+
+        <h3 className="ds-item-title">
+          <a href={item.url} target="_blank" rel="noreferrer">
+            {item.title}
+          </a>
+        </h3>
+
+        <p className="ds-one">{item.one_liner}</p>
+
+        <div className="ds-cols">
+          <div className="ds-col">
+            <h4><i aria-hidden="true" />为什么值得看</h4>
+            <p>{item.why || '—'}</p>
+          </div>
+          <div className="ds-col">
+            <h4><i aria-hidden="true" />影响分析</h4>
+            <p>{item.impact || '—'}</p>
+          </div>
+        </div>
+
+        {item.perspectives?.length > 0 && (
+          <div className="ds-persp">
+            <h4>观点对照 <span>PERSPECTIVES</span></h4>
+            <div className="ds-persp-grid">
+              {item.perspectives.map((p, i) => (
+                <div className="ds-persp-item" key={`${p.stance}-${i}`}>
+                  <span className="ds-stance">{p.stance}</span>
+                  <p>{p.point}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {item.hot_comment && (
+          <blockquote className="ds-quote">
+            <span>热评</span>
+            <p>{item.hot_comment}</p>
+          </blockquote>
+        )}
+
+        <div className="ds-item-foot">
+          <div className="ds-tags">
+            {item.tags?.slice(0, 4).map((t) => <span key={t}>{t}</span>)}
+          </div>
+          <a className="ds-open" href={item.url} target="_blank" rel="noreferrer">
+            去原处 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="ds-skeleton">
+      <div className="ds-skeleton-line w40" />
+      <div className="ds-skeleton-line w80" />
+      <div className="ds-skeleton-line w60" />
+      <div className="ds-skeleton-block" />
+    </div>
+  );
+}
+
+export default function DigestPage() {
+  const [day, setDay] = useState<DigestDay | null>(null);
+  const [days, setDays] = useState<DayMeta[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [offline, setOffline] = useState(false);
+  const [error, setError] = useState('');
+  const [activeCat, setActiveCat] = useState('全部');
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const [d, list] = await Promise.all([fetchDay(), fetchDays()]);
+        if (!alive) return;
+        setDay(d.day);
+        setOffline(d.offline);
+        setDays(list);
+      } catch (e) {
+        if (alive) setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const switchDay = async (date: string) => {
+    if (date === day?.date) return;
+    setLoading(true);
+    setActiveCat('全部');
+    try {
+      const d = await fetchDay(date);
+      setDay(d.day);
+      setOffline(d.offline);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const categories = useMemo(() => {
+    if (!day) return [];
+    const seen: string[] = [];
+    for (const it of day.items) if (!seen.includes(it.category)) seen.push(it.category);
+    const sorted = seen.sort((a, b) => {
+      const ia = CAT_ORDER.indexOf(a); const ib = CAT_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    // 编辑首选所在分类置顶，保证 01 号条目第一眼能看到
+    const topCat = day.items.find((it) => it.id === day.top_pick)?.category;
+    if (topCat && sorted.includes(topCat)) {
+      return [topCat, ...sorted.filter((c) => c !== topCat)];
+    }
+    return sorted;
+  }, [day]);
+
+  const grouped = useMemo(() => {
+    if (!day) return [] as { name: string; items: DigestItem[]; offset: number }[];
+    const order = new Map<string, number>();
+    day.items.forEach((it, i) => { if (!order.has(it.category)) order.set(it.category, i); });
+    const names = activeCat === '全部' ? categories : categories.filter((c) => c === activeCat);
+    return names.map((name) => {
+      const items = day.items.filter((it) => it.category === name);
+      return { name, items, offset: order.get(name) ?? 0 };
+    });
+  }, [day, activeCat, categories]);
+
+  const total = day?.items.length ?? 0;
+  const meta = day ? fmtDate(day.date) : null;
+  const sourceCounts = day?.stats.sources ?? {};
+  const dropped = day ? Object.values(day.stats.dropped ?? {}).reduce((a, b) => a + b, 0) : 0;
+
+  return (
+    <div className="ds">
+      <header className="ds-masthead">
+        <div className="ds-brand">
+          <span className="ds-mark"><DropMark /></span>
+          <span className="ds-brand-text">
+            <strong>情报蒸馏</strong>
+            <small>DISTILL · DAILY INTELLIGENCE</small>
+          </span>
+        </div>
+        <div className="ds-masthead-mid">
+          {meta ? (
+            <>
+              <span className="ds-edition">{meta.cn}</span>
+              <span className="ds-week">{meta.week}</span>
+            </>
+          ) : <span className="ds-edition">正在读取…</span>}
+        </div>
+        <div className="ds-masthead-right">
+          <span className="ds-issue">NO.{meta ? meta.full.replaceAll('.', '') : '——'}</span>
+          <span className={`ds-status ${offline || day?.source_mode !== 'live' ? 'is-offline' : ''}`}>
+            <i aria-hidden="true" />
+            {offline ? '离线样例' : day?.source_mode === 'live' ? '实时数据' : '样例数据'}
+          </span>
+        </div>
+      </header>
+
+      <div className="ds-datebar">
+        <span className="ds-datebar-label">ARCHIVE</span>
+        <div className="ds-dates">
+          {days.map((d) => (
+            <button
+              key={d.date}
+              type="button"
+              className={d.date === day?.date ? 'is-active' : ''}
+              onClick={() => void switchDay(d.date)}
+            >
+              {d.date.slice(5).replace('-', '.')}
+            </button>
+          ))}
+          {days.length === 0 && <span className="ds-muted">暂无归档</span>}
+        </div>
+        <span className="ds-datebar-tail">把一天的信息，蒸馏成十分钟</span>
+      </div>
+
+      {loading && !day ? (
+        <Skeleton />
+      ) : error && !day ? (
+        <div className="ds-empty">
+          <h2>还没有日报</h2>
+          <p>{error}</p>
+          <code>python run_daily.py --fixtures</code>
+        </div>
+      ) : day && (
+        <>
+          <section className="ds-hero">
+            <div className="ds-hero-watermark" aria-hidden="true">DISTILL</div>
+            <div className="ds-hero-inner">
+              <div className="ds-kicker">
+                <span>TODAY'S DISTILLATION</span>
+                <i />
+                <span>{meta?.full} · {total} 条</span>
+              </div>
+              <h1>{day.headline}</h1>
+              <p className="ds-overview">{day.overview}</p>
+              <div className="ds-hero-foot">
+                <div className="ds-fact">
+                  <b>{total}</b>
+                  <span>条精华</span>
+                </div>
+                <div className="ds-fact">
+                  <b>{day.stats.raw}</b>
+                  <span>条原始信息</span>
+                </div>
+                <div className="ds-fact">
+                  <b>{dropped}</b>
+                  <span>条被过滤</span>
+                </div>
+                <div className="ds-fact">
+                  <b>{day.stats.elapsed_sec ?? '—'}<em>s</em></b>
+                  <span>蒸馏耗时</span>
+                </div>
+                <div className="ds-sources">
+                  {Object.entries(sourceCounts).map(([k, v]) => (
+                    <span key={k}>{k === 'bilibili' ? 'B站' : k === 'zhihu' ? '知乎' : k} {v}</span>
+                  ))}
+                  <span className="ds-model">{day.llm?.model ?? 'LLM'}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div className="ds-toolbar">
+            <div className="ds-filters" role="tablist" aria-label="分类筛选">
+              <button
+                type="button"
+                className={activeCat === '全部' ? 'is-active' : ''}
+                onClick={() => setActiveCat('全部')}
+              >
+                全部<span>{total}</span>
+              </button>
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={activeCat === c ? 'is-active' : ''}
+                  onClick={() => setActiveCat(c)}
+                >
+                  {c}<span>{day.items.filter((i) => i.category === c).length}</span>
+                </button>
+              ))}
+            </div>
+            <span className="ds-toolbar-note">观点对照仅基于原文材料，不额外编造</span>
+          </div>
+
+          <div className="ds-layout">
+            <div className="ds-feed">
+              {grouped.map((g) => (
+                <section className="ds-group" key={g.name}>
+                  <div className="ds-group-head">
+                    <h2>{g.name}</h2>
+                    <span className="ds-group-line" />
+                    <em>{String(g.items.length).padStart(2, '0')} 条</em>
+                  </div>
+                  {g.items.map((it) => (
+                    <ItemCard
+                      key={it.id}
+                      item={it}
+                      index={day.items.findIndex((x) => x.id === it.id)}
+                      topPick={day.top_pick}
+                    />
+                  ))}
+                </section>
+              ))}
+              {grouped.length === 0 && <p className="ds-muted pad">这个分类今天没有内容。</p>}
+            </div>
+
+            <aside className="ds-rail">
+              <section className="ds-rail-block">
+                <h3>今日速览 <span>INDEX</span></h3>
+                <ol className="ds-index-list">
+                  {day.items.map((it, i) => (
+                    <li key={it.id} className={it.id === day.top_pick ? 'is-top' : ''}>
+                      <a href={`#${it.id.replace(/[^\w-]/g, '-')}`}>
+                        <span>{String(i + 1).padStart(2, '0')}</span>
+                        <em>{it.title}</em>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <section className="ds-rail-block">
+                <h3>蒸馏记录 <span>LOG</span></h3>
+                <dl className="ds-log">
+                  <div><dt>原始信息</dt><dd>{day.stats.raw} 条</dd></div>
+                  <div><dt>保留</dt><dd>{day.stats.kept} 条</dd></div>
+                  <div><dt>过滤</dt><dd>{dropped} 条</dd></div>
+                  <div><dt>信源</dt><dd>{Object.entries(sourceCounts).map(([k, v]) => `${k === 'bilibili' ? 'B站' : k === 'zhihu' ? '知乎' : k} ${v}`).join(' · ') || '—'}</dd></div>
+                  <div><dt>模型</dt><dd>{day.llm?.model ?? '—'}</dd></div>
+                  <div><dt>调用</dt><dd>{day.llm?.usage?.calls ?? '—'} 次</dd></div>
+                </dl>
+                {day.failures && day.failures.length > 0 && (
+                  <div className="ds-fail">
+                    <strong>信源异常，已自动绕过</strong>
+                    {day.failures.map((f) => (
+                      <p key={f.source}><span>{f.label}</span>{f.error}</p>
+                    ))}
+                  </div>
+                )}
+                {day.offline_fallback && (
+                  <p className="ds-note">本次使用离线样例，演示不依赖网络。</p>
+                )}
+              </section>
+
+              <section className="ds-rail-block">
+                <h3>蒸馏管线 <span>PIPELINE</span></h3>
+                <ol className="ds-pipe">
+                  <li><b>01</b><div><strong>采集</strong><span>B站稍后再看 · 知乎热榜</span></div></li>
+                  <li><b>02</b><div><strong>清洗</strong><span>去重 · 去广告 · 过短过滤 · 分类</span></div></li>
+                  <li><b>03</b><div><strong>提炼</strong><span>一句话 · 值得看 · 影响 · 观点对照</span></div></li>
+                  <li><b>04</b><div><strong>成报</strong><span>按天归档，一页读完</span></div></li>
+                </ol>
+              </section>
+
+              <section className="ds-rail-block is-note">
+                <h3>怎么读 <span>HOW TO READ</span></h3>
+                <p>先读「一句话」，再决定要不要看「为什么值得看」。</p>
+                <p>「影响分析」是编辑判断，不是事实；「观点对照」只抽取原文里的不同立场。</p>
+                <p className="ds-rail-sign">情报蒸馏 · Distill<br /><span>把每天海量的信息蒸馏成一份值得读的精华</span></p>
+              </section>
+            </aside>
+          </div>
+        </>
+      )}
+
+      <footer className="ds-footer">
+        <span>情报蒸馏 · DISTILL</span>
+        <span>个人自用 Demo · 数据来自 B站稍后再看与知乎热榜 · 生成于 {day?.generated_at?.replace('T', ' ').slice(0, 16) ?? '—'}</span>
+        <span>知乎黑客松 S3 · AI × 知识与探索</span>
+      </footer>
+    </div>
+  );
+}
