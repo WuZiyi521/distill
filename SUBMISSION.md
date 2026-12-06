@@ -68,10 +68,10 @@
 | 提交材料 | `SUBMISSION.md` | 本文件 |
 | 样例日报 | `data/days/2026-12-07.json` | 9 条成品，可直接打开核对字段 |
 | 离线样例 | `fixtures/raw-bilibili.json`（6 条）、`fixtures/raw-zhihu.json`（8 条） | 真实抓取，不含凭证，断网演示用 |
-| 代码 | `run_daily.py`、`serve.py`、`distill/`、`frontend/` | 前端构建产物在 `frontend/dist/`，`serve.py` 直接托管 |
+| 代码 | `run_daily.py`、`serve.py`、`distill/`、`frontend/` | 已公开：https://github.com/WuZiyi521/distill ；本地跑前端需先 `npm ci && npm run build` |
 
-**仓库说明**：仓库不公开、仅个人使用；仓库内不含任何 API key、cookie 或账号凭证（凭证只从环境变量或本机 `~/.dsh/.credentials.yaml` 读取，`.env.example` 仅为模板）。
+**仓库说明**：代码已公开在 GitHub（`WuZiyi521/distill`），仓库内不含任何 API key、cookie 或账号凭证（凭证只从环境变量或本机 `~/.dsh/.credentials.yaml` 读取，`.env.example` 仅为模板）；抓取内容版权归原作者，样例仅用于本次演示。
 
 ---
 
-仓库不公开、仅个人使用。
+仓库已公开；内容仅个人使用与本次演示，不用于商业分发。
