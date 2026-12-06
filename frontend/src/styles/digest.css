@@ -892,6 +892,7 @@ html { scroll-behavior: smooth; }
 
 .ds-hero-inner { padding: 30px 44px 28px; }
 .ds-hero h1 {
+  word-break: keep-all;
   font-size: clamp(26px, 3.2vw, 42px);
   line-height: 1.24;
   margin: 12px 0 10px;
