@@ -4,7 +4,7 @@
 >
 > 小队：肥鱼蒸馏所（FishStill）
 
-在线体验：<http://142.11.225.232:18080>（公网转发；失效先看 HANDOFF.md，不要直接重启服务器）
+在线体验：<https://distill.130219.xyz>（HTTPS；备用入口 <http://142.11.225.232:18080>。失效先看 HANDOFF.md，不要直接重启服务器）
 代码仓库：<https://github.com/WuZiyi521/distill>
 产品说明书：[产品说明书-情报蒸馏-Distill.pdf](产品说明书-情报蒸馏-Distill.pdf)
 
